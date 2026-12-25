@@ -1,6 +1,7 @@
 package request
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -42,6 +43,13 @@ func (r *Request) Curl() string {
 			c.option("-H", Literal(h.Name)+": "+h.Value)
 		}
 	}
+	if len(r.Body.Data) > 0 && !slices.ContainsFunc(r.Headers, func(h Header) bool { return strings.EqualFold(h.Name, "Content-Type") }) {
+		c.option("-H", "Content-Type:") // curl would add one
+	}
+	if n := len(r.Body.Data); n > 1 && slices.ContainsFunc(r.Body.Data[1:], func(d Data) bool { return d.Kind == JSON }) &&
+		!slices.ContainsFunc(r.Headers, func(h Header) bool { return strings.EqualFold(h.Name, "Accept") }) {
+		c.option("-H", "Accept: */*") // --json, which joins them, would add another
+	}
 	for _, d := range r.Query {
 		switch {
 		case !hasBody:
@@ -53,7 +61,7 @@ func (r *Request) Curl() string {
 		}
 	}
 	if f := r.Body.Fields; len(f) > 0 {
-		c.data(Data{Value: fieldsText(f)}, false)
+		c.data(Data{Value: FieldsText(f)}, false)
 	}
 	for i, d := range r.Body.Data {
 		c.data(d, i > 0)
@@ -149,7 +157,10 @@ func (c *command) data(d Data, joined bool) {
 	case d.Kind == Encoded:
 		name, value = "--data-urlencode", d.encodedValue()
 	case d.File != "":
-		name = map[DataKind]string{Plain: "-d", Binary: "--data-binary", JSON: "--json"}[d.Kind]
+		name = map[DataKind]string{Plain: "-d", Binary: "--data-binary", JSON: "--data-binary"}[d.Kind]
+		if d.Kind == JSON && joined {
+			name = "--json"
+		}
 		value = "@" + d.File
 	case d.Kind == JSON && joined: // joined without a "&"
 		name = "--json"
@@ -191,8 +202,8 @@ func (c *command) part(p Part) {
 	c.words = append(c.words, "-F", quote(s))
 }
 
-// fieldsText is the JSON object with its variables still in it.
-func fieldsText(fields []Field) Text {
+// FieldsText is the JSON object with its variables still in it.
+func FieldsText(fields []Field) Text {
 	var b strings.Builder
 	for i, f := range fields {
 		b.WriteString(map[bool]string{true: "{", false: ","}[i == 0])

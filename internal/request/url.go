@@ -39,6 +39,9 @@ func normalizeURL(u string) string {
 	return "https://" + u
 }
 
+// CompleteURL gives a URL that was typed its scheme and host, as Parse does.
+func CompleteURL(u string) string { return normalizeURL(u) }
+
 // afterHost is what follows the host in u, a URL without its scheme.
 func afterHost(u string) string {
 	if i := strings.IndexAny(u, "/?#"); i >= 0 {

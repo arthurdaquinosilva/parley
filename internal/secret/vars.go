@@ -104,15 +104,15 @@ func LoadDotenv(path string) (vars map[string]string, warning string, err error)
 	if err != nil {
 		return nil, "", fmt.Errorf("%s: %w", path, err)
 	}
-	if !ignored(path) {
+	if !Ignored(path) {
 		warning = path + " holds secrets, and git does not ignore it: add .env to .gitignore"
 	}
 	return vars, warning, nil
 }
 
-// ignored reports whether a file is safe from git: ignored, or in no
+// Ignored reports whether a file is safe from git: ignored, or in no
 // repository.
-func ignored(path string) bool {
+func Ignored(path string) bool {
 	cmd := exec.Command("git", "check-ignore", "-q", "--", filepath.Base(path))
 	cmd.Dir = filepath.Dir(path)
 	var exit *exec.ExitError

@@ -3,6 +3,7 @@ package request
 import (
 	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 )
 
@@ -98,4 +99,43 @@ func (t Text) Expand(lookup func(name string) (string, bool)) (string, error) {
 		return "", err
 	}
 	return s, nil
+}
+
+// Variable is the Text that stands for the value of a variable.
+func Variable(name string) Text { return variable(name) }
+
+// Map is a copy of r with f applied to each Text in it.
+func (r Request) Map(f func(Text) Text) Request {
+	for _, t := range []*Text{&r.URL, &r.User, &r.Bearer, &r.NetrcFile, &r.CookieJar, &r.CACert, &r.Cert, &r.Key, &r.UnixSocket,
+		&r.Proxy, &r.ProxyUser, &r.Output, &r.Body.Upload} {
+		*t = f(*t)
+	}
+	if r.NoProxy != nil {
+		v := f(*r.NoProxy)
+		r.NoProxy = &v
+	}
+	r.Headers = slices.Clone(r.Headers)
+	for i := range r.Headers {
+		r.Headers[i].Value = f(r.Headers[i].Value)
+	}
+	r.Cookies = slices.Clone(r.Cookies)
+	for i := range r.Cookies {
+		r.Cookies[i] = f(r.Cookies[i])
+	}
+	r.Query, r.Body.Data = slices.Clone(r.Query), slices.Clone(r.Body.Data)
+	for _, list := range [][]Data{r.Query, r.Body.Data} {
+		for i := range list {
+			list[i].Name, list[i].Value, list[i].File = f(list[i].Name), f(list[i].Value), f(list[i].File)
+		}
+	}
+	r.Body.Fields = slices.Clone(r.Body.Fields)
+	for i := range r.Body.Fields {
+		r.Body.Fields[i].Value = f(r.Body.Fields[i].Value)
+	}
+	r.Body.Form = slices.Clone(r.Body.Form)
+	for i := range r.Body.Form {
+		p := &r.Body.Form[i]
+		p.Name, p.Value, p.File, p.Type, p.Filename = f(p.Name), f(p.Value), f(p.File), f(p.Type), f(p.Filename)
+	}
+	return r
 }
