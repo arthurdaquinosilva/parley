@@ -1,0 +1,8 @@
+$ parley history users
+   1  DATE TIME  200    128 ms  GET shop.example/users/7
+   6  DATE TIME  200    157 ms  GET shop.example/old
+  13  DATE TIME  200    128 ms  GET shop.example/users/8
+  14  DATE TIME  204    103 ms  DELETE shop.example/users/8
+
+--- stderr
+--- exit 0

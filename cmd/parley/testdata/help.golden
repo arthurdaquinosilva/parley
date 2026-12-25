@@ -1,0 +1,48 @@
+$ parley --help
+parley: send HTTP requests, see the responses, and learn why they are slow, wrong or silent
+
+usage:
+  parley                                   the UI
+  parley [flags] [METHOD] URL [ITEM...]    send a request: parley POST :8000/login user=ada age:=36
+  parley [flags] curl ...                  send what a pasted curl command says
+  parley why [flags] REQUEST               send it, and explain the answer and the way to the server
+  parley run [flags] FILE [NAME]           send a request saved in a .http file
+  parley test [flags] FILE...              send all requests of .http files, and check what they expect
+  parley history [WORD...]                 past requests; also: show N, send N, diff N M, clear
+  parley secret set|check|delete NAME      keep the value of $NAME in the system's keychain
+  parley doctor                            what parley finds on this machine, sending nothing
+  parley config [--init]                   show where settings live, or create the file
+  parley completion SHELL                  print a completion script: bash, zsh or fish
+
+ITEM is name=value or name:=json for a JSON body, name==value for the query, Name:value for a header.
+Most of curl's options work: -H, -d, -F, -u, -L, -k, -x, -o, -m... See parley(1).
+A server named like a command needs its method: parley GET test/path.
+
+exit codes: 0 a response below 400, 1 a response of 400 or more or a failed expectation,
+            2 no response, 3 a mistake in the command
+
+flags:
+  --json                 print the whole exchange, with its timings, as JSON
+  --body                 print only the body, also on a terminal
+  --sent                 also print what was sent (to stderr)
+  --show-secrets         do not hide passwords, tokens and cookies
+  --curl                 print the request as a curl command, and send nothing
+  --save FILE:NAME       add the request to a .http file, and send nothing
+  --env NAME             the environment of the .http files
+  --yes                  write to an environment marked as production without asking
+  --junit FILE           also write the results as JUnit XML
+  --no-history           do not keep this request
+  --demo                 ask a made-up server: parley --demo shop.example/users/7
+  --ui                   start the UI with this request, without sending it
+  --tab VIEW             view at startup: request, history, saved, why, learn
+  --theme NAME           colours: dark, light, colorblind, mono
+  --cards STYLE          bordered, or filled (a background instead of a border)
+  --no-mouse             leave the mouse to the terminal
+  --no-state             neither restore nor save the view
+  --init                 create the settings file, with every setting explained
+  --config FILE          settings file
+  --version              print the version and exit
+  --help                 print this and exit
+
+--- stderr
+--- exit 0

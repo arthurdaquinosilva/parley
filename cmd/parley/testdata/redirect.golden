@@ -1,0 +1,30 @@
+$ parley -L shop.example/old
+301 Moved Permanently → https://shop.example/users/7
+HTTP/2.0 200 OK
+Date: Fri, 25 Dec 2026 10:00:00 GMT
+Server: demo
+Content-Type: application/json
+Etag: "a1b2c3"
+Cache-Control: private, max-age=0
+Content-Length: 136
+
+{
+  "id": 7,
+  "name": "Ada Lovelace",
+  "email": "ada@shop.example",
+  "admin": false,
+  "tags": [
+    "math",
+    "engines"
+  ],
+  "address": {
+    "city": "London",
+    "zip": null
+  }
+}
+
+--- stderr
+
+200 OK in 157 ms, 58 ms of it waiting for the server.
+· 1 redirect, 95 ms before the final request.
+--- exit 0

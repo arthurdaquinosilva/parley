@@ -1,0 +1,23 @@
+$ parley shop.example
+HTTP/2.0 200 OK
+Date: Fri, 25 Dec 2026 10:00:00 GMT
+Server: demo
+Content-Type: text/html; charset=utf-8
+Cache-Control: max-age=600
+Age: 42
+Content-Length: 152
+
+<!DOCTYPE html>
+<html>
+<head><title>The demo shop</title></head>
+<body>
+<h1>Welcome</h1>
+<p>Try /users/7, /orders, /old or /events.</p>
+</body>
+</html>
+
+--- stderr
+
+200 OK in 95 ms, 32 ms of it securing the connection.
+· The response came from a cache.
+--- exit 0

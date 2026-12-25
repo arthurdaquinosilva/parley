@@ -22,6 +22,28 @@ func Parse(text string) (Request, error) {
 // ParseArgs is Parse for arguments that a shell has already split.
 func ParseArgs(args []string) (Request, error) { return parse(wordsOf(args)) }
 
+// OptionWidth is how many of the arguments after one of curl's options are
+// its value: 0 or 1. It is 0 for what is no option.
+func OptionWidth(arg string) int {
+	if len(arg) < 2 || arg[0] != '-' {
+		return 0
+	}
+	if strings.HasPrefix(arg, "--") {
+		if o := byLong[arg[2:]]; o != nil && o.value != nil {
+			return 1
+		}
+		return 0
+	}
+	for i := 1; i < len(arg); i++ {
+		if o := byShort[arg[i]]; o == nil {
+			return 0
+		} else if o.value != nil {
+			return map[bool]int{true: 1}[i+1 == len(arg)]
+		}
+	}
+	return 0
+}
+
 var methods = []string{"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS", "TRACE"}
 
 // item is what may follow the URL in the short form, as in HTTPie. The

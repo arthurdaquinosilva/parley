@@ -1,0 +1,101 @@
+$ parley --json shop.example/users/7
+{
+  "started": "2026-12-25T10:00:00Z",
+  "hops": [
+    {
+      "method": "GET",
+      "url": "https://shop.example/users/7",
+      "sent": [
+        {
+          "name": "Host",
+          "value": "shop.example",
+          "added": true
+        },
+        {
+          "name": "Accept",
+          "value": "*/*",
+          "added": true
+        },
+        {
+          "name": "User-Agent",
+          "value": "parley/dev",
+          "added": true
+        }
+      ],
+      "sent_body_bytes": 0,
+      "address": "203.0.113.10:443",
+      "connections": 1,
+      "protocol": "HTTP/2.0",
+      "status": 200,
+      "reason": "OK",
+      "headers": [
+        {
+          "name": "Date",
+          "value": "Fri, 25 Dec 2026 10:00:00 GMT"
+        },
+        {
+          "name": "Server",
+          "value": "demo"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Etag",
+          "value": "\"a1b2c3\""
+        },
+        {
+          "name": "Cache-Control",
+          "value": "private, max-age=0"
+        },
+        {
+          "name": "Content-Length",
+          "value": "136"
+        }
+      ],
+      "tls": {
+        "version": "TLS 1.3",
+        "cipher": "TLS_AES_128_GCM_SHA256",
+        "alpn": "h2",
+        "verified": true,
+        "chain": [
+          {
+            "subject": "shop.example",
+            "issuer": "Demo Authority",
+            "names": [
+              "shop.example"
+            ],
+            "not_before": "2026-11-01T00:00:00Z",
+            "not_after": "2027-06-01T00:00:00Z"
+          },
+          {
+            "subject": "Demo Authority",
+            "issuer": "Demo Root",
+            "not_before": "2024-01-01T00:00:00Z",
+            "not_after": "2034-01-01T00:00:00Z"
+          }
+        ]
+      },
+      "phases": {
+        "dns_ns": 9000000,
+        "connect_ns": 25000000,
+        "tls_ns": 32000000,
+        "send_ns": 1000000,
+        "wait_ns": 58000000,
+        "download_ns": 3000000,
+        "total_ns": 128000000
+      }
+    }
+  ],
+  "total_ns": 128000000,
+  "body": {
+    "received_bytes": 136,
+    "bytes": 136,
+    "text": "{\"id\":7,\"name\":\"Ada Lovelace\",\"email\":\"ada@shop.example\",\"admin\":false,\"tags\":[\"math\",\"engines\"],\"address\":{\"city\":\"London\",\"zip\":null}}"
+  },
+  "summary": "200 OK in 128 ms, 58 ms of it waiting for the server."
+}
+
+--- stderr
+--- exit 0

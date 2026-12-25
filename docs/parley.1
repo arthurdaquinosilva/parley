@@ -1,0 +1,288 @@
+.Dd December 25, 2026
+.Dt PARLEY 1
+.Os
+.Sh NAME
+.Nm parley
+.Nd send HTTP requests, see the responses, and learn why they are slow, wrong or silent
+.Sh SYNOPSIS
+.Nm
+.Op Fl -demo
+.Op Fl -tab Ar view
+.Op Fl -env Ar name
+.Nm
+.Op Ar flags
+.Op Ar method
+.Ar url
+.Op Ar item ...
+.Nm
+.Op Ar flags
+.Cm curl
+.Ar ...
+.Nm
+.Cm why
+.Op Fl -json
+.Ar request
+.Nm
+.Cm run
+.Op Fl -env Ar name
+.Op Fl -yes
+.Ar file
+.Op Ar name
+.Nm
+.Cm test
+.Op Fl -env Ar name
+.Op Fl -yes
+.Op Fl -junit Ar file
+.Ar file ...
+.Nm
+.Cm history
+.Op Ar word ... | Cm show Ar n | Cm send Ar n | Cm diff Ar n m | Cm clear
+.Nm
+.Cm secret
+.Cm set | check | delete
+.Ar name
+.Nm
+.Cm doctor
+.Nm
+.Cm config
+.Op Fl -init
+.Nm
+.Cm completion
+.Cm bash | zsh | fish
+.Sh DESCRIPTION
+.Nm
+sends HTTP requests, shows the responses, and explains them.
+Without a request it opens a full-screen UI with five views: Request, History, Saved, Why and Learn.
+Press
+.Cm \&?
+there for its keys, and
+.Cm \&:
+for everything it can do.
+.Pp
+A request is a pasted
+.Xr curl 1
+command, or the short form:
+.Dl parley POST :8000/login user=ada age:=36 q==x X-Token:abc
+.Bl -tag -width "name==value"
+.It Ar name Ns = Ns Ar value
+a string in a JSON body
+.It Ar name Ns := Ns Ar json
+a number, true, a list and so on in a JSON body
+.It Ar name Ns == Ns Ar value
+a parameter in the query
+.It Ar Name Ns \&: Ns Ar value
+a header;
+.Ar Name Ns \&:
+sends none
+.El
+.Pp
+Without a method it is GET, or POST when there is a body.
+A URL without a scheme is https, or http on this machine;
+.Ar :8000
+is localhost.
+A server named like one of the commands below needs its method written out:
+.Ql parley GET test/path .
+.Pp
+.Li $NAME
+is a variable from the environment, a
+.Pa .env
+file, or the system's keychain.
+It stays a name in everything
+.Nm
+shows, keeps and saves.
+.Pp
+On a terminal the status, the headers and the body are shown, coloured, with a sentence saying where the time went.
+In a pipe only the body is printed, byte for byte as it came; messages go to standard error.
+.Sh COMMANDS
+.Bl -tag -width "completion"
+.It Cm why
+Sends a request, says where its time went or what failed, and then asks
+.Xr plumb 1
+about the way to the server, if it is installed.
+plumb makes measurements of its own, and is told the scheme, host, port and path only.
+.It Cm run
+Sends one request of a
+.Pa .http
+file, by its name, its title or its number, after those whose responses it uses.
+.It Cm test
+Sends all requests of
+.Pa .http
+files in order and checks their
+.Li # @expect
+lines.
+A request without one is expected to be answered with a status below 400.
+.It Cm history
+Lists past requests, the newest first, or those with all the words given.
+.Cm show
+prints one again,
+.Cm send
+sends it again, and
+.Cm diff
+compares two responses.
+.It Cm secret
+Keeps the value of a variable in the system's keychain.
+The value is asked for, or read from standard input; it is never printed.
+.It Cm doctor
+Says what
+.Nm
+finds on this machine, and sends nothing.
+.It Cm config
+Shows where the settings live.
+.It Cm completion
+Prints a completion script.
+.El
+.Sh OPTIONS
+These are
+.Nm Ns 's
+own.
+They may stand anywhere, except after the word
+.Cm curl
+or after
+.Fl - :
+from there on everything belongs to the request.
+.Bl -tag -width Ds
+.It Fl -json
+Print the whole exchange as JSON: what was sent and received at every step, and the time of each phase in nanoseconds.
+Secrets are hidden, and a body is cut at 10 MiB.
+.It Fl -body
+Print only the body, also on a terminal.
+.It Fl -sent
+Also print what was sent, to standard error, with a mark at the headers that
+.Nm
+added.
+.It Fl -show-secrets
+Do not hide passwords, tokens and cookies.
+.It Fl -curl
+Print the request as a curl command, and send nothing.
+.It Fl -save Ar file : Ns Ar name
+Add the request to a
+.Pa .http
+file, and send nothing.
+A request with a secret written out in it is refused.
+.It Fl -env Ar name
+The environment for
+.Pa .http
+files.
+.It Fl -yes
+Send requests that write to an environment marked as production without asking.
+.It Fl -junit Ar file
+Also write the results of
+.Cm test
+as JUnit XML.
+.It Fl -no-history
+Do not keep the request in the history.
+.It Fl -demo
+Ask a made-up server; nothing is sent.
+.It Fl -ui
+Start the UI with this request in the editor, without sending it.
+.It Fl -tab Ar view
+The view at startup: request, history, saved, why or learn.
+.It Fl -theme Ar name
+dark, light, colorblind or mono.
+.It Fl -cards Ar style
+bordered or filled.
+.It Fl -no-mouse
+Leave the mouse to the terminal.
+.It Fl -no-state
+Neither restore nor save the view.
+.It Fl -init
+With
+.Cm config ,
+create the settings file.
+.It Fl -config Ar file
+Use this settings file.
+.It Fl -version
+Print the version.
+.It Fl -help
+Print a summary.
+.El
+.Ss Options of curl
+These work as in curl.
+.Bl -tag -width Ds
+.It Li "\-X \-\-request, \-\-url, \-\-url\-query, \-g \-\-globoff, \-\-path\-as\-is"
+method and URL
+.It Li "\-H \-\-header, \-A \-\-user\-agent, \-e \-\-referer, \-r \-\-range, \-\-compressed"
+headers
+.It Li "\-d \-\-data, \-\-data\-ascii, \-\-data\-raw, \-\-data\-binary, \-\-data\-urlencode, \-\-json"
+body
+.It Li "\-G \-\-get, \-I \-\-head"
+-d in the URL; headers only
+.It Li "\-F \-\-form, \-\-form\-string, \-T \-\-upload\-file"
+multipart forms and uploads
+.It Li "\-u \-\-user, \-\-basic, \-\-oauth2\-bearer, \-n \-\-netrc, \-\-netrc\-optional, \-\-netrc\-file"
+logins
+.It Li "\-b \-\-cookie, \-c \-\-cookie\-jar"
+cookies
+.It Li "\-L \-\-location, \-\-max\-redirs"
+redirects
+.It Li "\-\-http1.1, \-\-http2, \-\-http2\-prior\-knowledge"
+version of HTTP
+.It Li "\-4 \-\-ipv4, \-6 \-\-ipv6, \-\-resolve, \-\-unix\-socket"
+where to connect
+.It Li "\-x \-\-proxy, \-U \-\-proxy\-user, \-\-noproxy, \-\-socks5, \-\-socks5\-hostname"
+proxies
+.It Li "\-k \-\-insecure, \-\-cacert, \-E \-\-cert, \-\-key"
+certificates
+.It Li "\-1 \-\-tlsv1, \-\-tlsv1.0, \-\-tlsv1.1, \-\-tlsv1.2, \-\-tlsv1.3, \-\-tls\-max"
+versions of TLS
+.It Li "\-m \-\-max\-time, \-\-connect\-timeout"
+time limits, in seconds
+.It Li "\-\-retry, \-\-retry\-delay, \-\-retry\-max\-time, \-\-retry\-connrefused, \-\-retry\-all\-errors"
+sending again
+.It Li "\-o \-\-output, \-O \-\-remote\-name, \-C \- \-\-continue\-at \-"
+saving the response
+.El
+.Pp
+These change only what curl prints, so they are accepted and do nothing:
+\-f \-\-fail, \-\-fail\-with\-body, \-i \-\-include, \-v \-\-verbose, \-s \-\-silent, \-S \-\-show\-error, \-N \-\-no\-buffer, \-# \-\-progress\-bar, \-\-no\-progress\-meter, \-\-styled\-output, \-\-trace\-time, \-\-trace\-ids, \-w \-\-write\-out.
+An option that is not listed is an error that names it.
+.Sh ENVIRONMENT
+.Bl -tag -width Ds
+.It Ev http_proxy , https_proxy , all_proxy , no_proxy
+Proxies, as in curl.
+.It Ev NO_COLOR
+When set, no colours are used.
+.It Ev XDG_CONFIG_HOME , XDG_STATE_HOME
+Where the files above are kept.
+.El
+.Sh FILES
+.Bl -tag -width Ds
+.It Pa ~/.config/parley/config.toml
+Settings, written only by you.
+.It Pa ~/.local/state/parley/history.jsonl
+Past requests and the start of their responses, without secrets, readable by you only.
+.It Pa ~/.local/state/parley/state.json
+The last view and environment.
+.It Pa .env
+Variables of a project.
+.Nm
+warns when git does not ignore it.
+.It Pa http-client.env.json , http-client.private.env.json
+The environments of
+.Pa .http
+files, and their secrets.
+.El
+.Sh EXIT STATUS
+.Bl -tag -width "0"
+.It 0
+A response with a status below 400; all expectations held.
+.It 1
+A response with a status of 400 or more, or an expectation that did not hold.
+.It 2
+No response, or not a whole one.
+In
+.Cm test ,
+a failed expectation counts first.
+.It 3
+A mistake in the command, or in a file that it names.
+.El
+.Sh EXAMPLES
+.Dl parley api.example.com/users
+.Dl parley PUT api.example.com/users/7 name=Ada admin:=false
+.Dl parley api.example.com/me 'Authorization:Bearer $API_TOKEN'
+.Dl parley -C - -O https://example.com/large.iso
+.Dl parley test --env dev --junit report.xml api.http
+.Dl parley why https://example.com
+.Sh SEE ALSO
+.Xr curl 1 ,
+.Xr plumb 1

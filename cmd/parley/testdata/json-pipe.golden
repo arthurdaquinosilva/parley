@@ -1,0 +1,4 @@
+$ parley shop.example/users/7
+{"id":7,"name":"Ada Lovelace","email":"ada@shop.example","admin":false,"tags":["math","engines"],"address":{"city":"London","zip":null}}
+--- stderr
+--- exit 0

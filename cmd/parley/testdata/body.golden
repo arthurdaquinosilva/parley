@@ -1,0 +1,20 @@
+$ parley --body shop.example/users
+[
+  {
+    "id": 7,
+    "name": "Ada Lovelace"
+  },
+  {
+    "id": 8,
+    "name": "Grace Hopper"
+  },
+  {
+    "id": 9,
+    "name": "Edsger Dijkstra"
+  }
+]
+
+--- stderr
+
+200 OK in 124 ms, 54 ms of it waiting for the server.
+--- exit 0

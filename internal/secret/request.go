@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/arthurdaquinosilva/parley/internal/exchange"
 	"github.com/arthurdaquinosilva/parley/internal/request"
 )
 
@@ -239,4 +240,44 @@ func (m *Mask) AddRequest(r request.Request) {
 	password(r.User)
 	password(r.ProxyUser)
 	literal(r.Bearer)
+}
+
+// AddExchange tells the mask of the secrets that came up on the way: logins
+// and parameters in the addresses that redirects lead to, and cookies.
+func (m *Mask) AddExchange(e *exchange.Exchange) {
+	address := func(raw string) {
+		u, err := url.Parse(raw)
+		if err != nil {
+			return
+		}
+		if pw, ok := u.User.Password(); ok {
+			m.Add(pw)
+		}
+		for _, query := range []string{u.RawQuery, u.RawFragment, u.Fragment} {
+			for pair := range strings.SplitSeq(query, "&") {
+				name, value, _ := strings.Cut(pair, "=")
+				if n, err := url.QueryUnescape(name); err == nil && Name(n) {
+					m.Add(value)
+					if v, err := url.QueryUnescape(value); err == nil {
+						m.Add(v)
+					}
+				}
+			}
+		}
+	}
+	for _, h := range e.Hops {
+		address(h.URL)
+		for _, x := range h.Headers {
+			switch {
+			case strings.EqualFold(x.Name, "Location"), strings.EqualFold(x.Name, "Content-Location"), strings.EqualFold(x.Name, "Refresh"):
+				address(x.Value)
+			case strings.EqualFold(x.Name, "Set-Cookie"):
+				cookie, _, _ := strings.Cut(x.Value, ";")
+				_, value, _ := strings.Cut(cookie, "=")
+				m.Add(strings.TrimSpace(value))
+			case Header(x.Name) && !strings.EqualFold(x.Name, "Www-Authenticate"):
+				m.Add(x.Value)
+			}
+		}
+	}
 }

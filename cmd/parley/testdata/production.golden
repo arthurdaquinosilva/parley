@@ -1,0 +1,12 @@
+$ parley test --env production shop.http
+shop.http
+  ✗ login                    this environment is production, and the request writes to it: POST https://shop.example/login. --yes sends it all the same 
+  ✗ me                       this environment is production, and the request writes to it: POST https://shop.example/login. --yes sends it all the same 
+  ✗ orders                   200 OK 2.39 s
+      line 23: time < 1s: it took 2.394s
+  ✗ delete-user              this environment is production, and the request writes to it: POST https://shop.example/login. --yes sends it all the same 
+
+0 of 4 passed, 1 failed, 3 not sent
+
+--- stderr
+--- exit 3

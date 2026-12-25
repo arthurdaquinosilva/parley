@@ -339,3 +339,18 @@ func encoded(t Text) Data {
 	}
 	return Data{Kind: Encoded, Value: t}
 }
+
+// OptionNames are curl's options that parley understands, for completion.
+func OptionNames() (out []string) {
+	for _, o := range options {
+		if o.short != 0 {
+			out = append(out, "-"+string(o.short))
+		}
+		if o.long == "buffer" || o.long == "progress-meter" { // written with no-
+			out = append(out, "--no-"+o.long)
+			continue
+		}
+		out = append(out, "--"+o.long)
+	}
+	return out
+}

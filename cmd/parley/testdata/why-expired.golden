@@ -1,0 +1,28 @@
+$ parley why expired.example
+No response: the certificate of expired.example expired on 2026-12-01.
+
+  DNS         9.0 ms  ██████                   finding the address of the name
+  Connect      25 ms  ██████████████████       one round trip to the server
+  TLS          32 ms  ████████████████████████ agreeing on keys, checking the certificate
+  Send             –
+  Wait             –
+  Download         –
+
+◆ Nothing was sent: the server could not prove who it is
+  For a server of your own, give its authority with --cacert. -k goes on without the check, and then anyone on the way can read and change everything.
+
+The way there: The certificate has expired.
+plumb made measurements of its own, just now: they are about the way to the server, not about the request that was sent.
+
+  ● Local  en0, Wi-Fi, gateway 192.168.1.1
+  ● DNS    203.0.113.10 in 9 ms
+  ● Path   8 hops, 24 ms, no loss
+  ● TCP    open, 25 ms
+  ✗ TLS    expired on 2026-12-01
+  – HTTP   not reached
+
+The certificate has expired
+  It has to be renewed on the server.
+
+--- stderr
+asking plumb about the way there…[K--- exit 2

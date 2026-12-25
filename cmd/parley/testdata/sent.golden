@@ -1,0 +1,32 @@
+$ parley --sent POST shop.example/login user=ada password=$DEMO_PASSWORD
+HTTP/2.0 200 OK
+Date: Fri, 25 Dec 2026 10:00:00 GMT
+Server: demo
+Content-Type: application/json
+Set-Cookie: session=••••••; HttpOnly; Secure; SameSite=Lax
+Content-Length: 74
+
+{
+  "token": "demo-token-4711",
+  "user": {
+    "id": 7,
+    "name": "ada"
+  },
+  "expires_in": 3600
+}
+
+--- stderr
+> POST https://shop.example/login
+> Host: shop.example  (added by parley)
+> Content-Type: application/json  (added by parley)
+> Accept: application/json  (added by parley)
+> User-Agent: parley/dev  (added by parley)
+>
+> {
+>   "user": "ada",
+>   "password": "••••••"
+> }
+
+
+200 OK in 174 ms, 104 ms of it waiting for the server.
+--- exit 0

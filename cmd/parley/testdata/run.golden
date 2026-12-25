@@ -1,0 +1,5 @@
+$ parley run shop.http me
+{"id":7,"name":"Ada Lovelace","email":"ada@shop.example","admin":false,"tags":["math","engines"],"address":{"city":"London","zip":null}}
+--- stderr
+parley: me needs the response of login: sending that first
+--- exit 0

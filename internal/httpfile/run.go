@@ -70,24 +70,42 @@ func (r *Runner) Lookup(name string) (string, bool) {
 	return "", false
 }
 
-// Run sends a request of the file, after those whose responses it uses.
-func (r *Runner) Run(ctx context.Context, q *Request) (*Result, error) {
+// Prepare builds a request, after sending those whose responses it uses,
+// and asks before it writes to production.
+func (r *Runner) Prepare(ctx context.Context, q *Request) (request.Request, request.Env, error) {
+	env := request.Env{Lookup: r.Lookup, Open: r.open}
 	req, err := r.Build(ctx, q)
 	if err != nil {
-		return nil, err
+		return req, env, err
 	}
-	env := request.Env{Lookup: r.Lookup, Open: r.open}
 	if r.Env != nil && r.Env.Production && Writes(req.Method) {
 		url, err := req.FullURL(env)
 		if err != nil {
-			return nil, err
+			return req, env, err
 		}
 		if r.Confirm == nil {
-			return nil, ErrProduction
+			return req, env, ErrProduction
 		}
 		if err := r.Confirm(q, req.Method, r.Mask.URL(url)); err != nil {
-			return nil, err
+			return req, env, err
 		}
+	}
+	return req, env, nil
+}
+
+// Result is the response of a named request that was sent; nil: none was.
+func (r *Runner) Result(name string) *Result { return r.results[name] }
+
+// NeedsError is a request whose response another needs, and which failed.
+type NeedsError struct{ Name, Why string }
+
+func (e *NeedsError) Error() string { return e.Name + ", whose response this needs, " + e.Why }
+
+// Run sends a request of the file, after those whose responses it uses.
+func (r *Runner) Run(ctx context.Context, q *Request) (*Result, error) {
+	req, env, err := r.Prepare(ctx, q)
+	if err != nil {
+		return nil, err
 	}
 	x, body, err := r.Send(ctx, req, env)
 	if err != nil {
@@ -255,10 +273,10 @@ func (b *builder) response(name, rest string) (request.Text, error) {
 		}
 	}
 	if f := res.Exchange.Failure; f != nil {
-		return "", fmt.Errorf("%s, whose response this needs, failed: %s", name, f.Message)
+		return "", &NeedsError{name, "failed: " + f.Message}
 	}
 	if s := res.Exchange.Status(); s >= 400 {
-		return "", fmt.Errorf("%s, whose response this needs, was answered with %d %s", name, s, res.Exchange.Last().Reason)
+		return "", &NeedsError{name, fmt.Sprintf("was answered with %d %s", s, res.Exchange.Last().Reason)}
 	}
 	part, path, _ := strings.Cut(rest, ".")
 	switch part {

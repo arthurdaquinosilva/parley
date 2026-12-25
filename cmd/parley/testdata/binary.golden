@@ -1,0 +1,14 @@
+$ parley shop.example/logo.png
+HTTP/2.0 200 OK
+Date: Fri, 25 Dec 2026 10:00:00 GMT
+Server: demo
+Content-Type: image/png
+Etag: "logo-1"
+Content-Length: 18016
+
+image/png, 17.6 KiB: not text, so it is not drawn. Save it with -o FILE, or pipe it.
+
+--- stderr
+
+200 OK in 103 ms, 32 ms of it securing the connection.
+--- exit 0

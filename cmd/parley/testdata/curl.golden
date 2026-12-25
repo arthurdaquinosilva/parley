@@ -1,0 +1,5 @@
+$ parley --curl POST shop.example/login user=ada password=$DEMO_PASSWORD
+curl https://shop.example/login -H 'Content-Type: application/json' -H 'Accept: application/json' -d "{\"user\":\"ada\",\"password\":\"${DEMO_PASSWORD}\"}"
+
+--- stderr
+--- exit 0

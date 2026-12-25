@@ -33,10 +33,10 @@ type Phase struct {
 
 // Finding is one thing worth saying.
 type Finding struct {
-	Level  Level
-	Title  string
-	Detail string
-	Topic  string // the Learn page about it
+	Level  Level  `json:"level"` // 0 fine, 1 worth knowing, 2 bad
+	Title  string `json:"title"`
+	Detail string `json:"detail,omitempty"`
+	Topic  string `json:"topic"` // the Learn page about it
 }
 
 // Verdict is all there is to say.

@@ -1,0 +1,5 @@
+$ parley shop.example/broken
+{"error":"internal error","request_id":"c1f0"}
+--- stderr
+parley: 500 Internal Server Error: the server failed. The request reached it, and its code broke. Its log knows why.
+--- exit 1

@@ -1,0 +1,9 @@
+$ parley run shop.http
+
+--- stderr
+parley: shop.http has 4 requests: which one?
+   1  login
+   2  me
+   3  orders
+   4  delete-user
+--- exit 3
