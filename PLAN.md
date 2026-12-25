@@ -4,7 +4,7 @@ The order of work. Every step ends with its tests, its docs and `make check` pas
 step. CLAUDE.md says what each part must do.
 
 - [x] 1. Repository: module, Makefile, CI, lint, licence, from plumb
-- [ ] 2. `request`: curl and short syntax, http-term's test cases, output as curl, fuzzing
+- [x] 2. `request`: curl and short syntax, http-term's test cases, output as curl, fuzzing
 - [ ] 3. `exchange` and `client`: sending, phases, redirects, TLS, proxies, cookies, multipart, uploads, streaming
 - [ ] 4. `secret`: masking everywhere, `$NAME`, `.env`, keychain, and the test that searches for leaks
 - [ ] 5. Command line: output, pipes, `--json`, exit codes, downloads, comparison with curl
