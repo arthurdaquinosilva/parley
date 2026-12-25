@@ -98,12 +98,17 @@ func (m *Mask) Text(s string) string {
 	if m.Shown() {
 		return s
 	}
+	return urlLogin.ReplaceAllString(m.known(s), "${1}${2}:"+Hidden+"@")
+}
+
+// known hides the secrets the mask was told of.
+func (m *Mask) known(s string) string {
 	m.mu.RLock()
 	defer m.mu.RUnlock()
 	for _, v := range m.values {
 		s = strings.ReplaceAll(s, v, Hidden)
 	}
-	return urlLogin.ReplaceAllString(s, "${1}${2}:"+Hidden+"@")
+	return s
 }
 
 var urlLogin = regexp.MustCompile(`(://)([^/?#\s:@"']*):[^/?#\s@"']*@`)
@@ -227,4 +232,16 @@ func (m *Mask) Body(s string) string {
 		s = strings.TrimPrefix(m.URL("?"+s), "?")
 	}
 	return m.Text(s)
+}
+
+// Closed is a mask that knows the same secrets and hides them, whatever m
+// shows: for what is written to disk.
+func (m *Mask) Closed() *Mask {
+	c := &Mask{}
+	if m != nil {
+		m.mu.RLock()
+		defer m.mu.RUnlock()
+		c.values = slices.Clone(m.values)
+	}
+	return c
 }
