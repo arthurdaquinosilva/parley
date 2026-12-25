@@ -1,0 +1,154 @@
+{
+  "status": "broken",
+  "verdict": {
+    "Status": 6,
+    "Summary": "missing.example does not exist.",
+    "Layers": [
+      {
+        "Status": 3,
+        "Headline": "en0",
+        "Note": "via fe80::1",
+        "Why": "Packets leave through en0, through the gateway fe80::1."
+      },
+      {
+        "Status": 6,
+        "Headline": "NXDOMAIN",
+        "Note": "",
+        "Why": "There is no such name."
+      },
+      {
+        "Status": 2,
+        "Headline": "not reached",
+        "Note": "",
+        "Why": "A layer below does not work, so there was nothing to try here."
+      },
+      {
+        "Status": 2,
+        "Headline": "not reached",
+        "Note": "",
+        "Why": "A layer below does not work, so there was nothing to try here."
+      },
+      {
+        "Status": 2,
+        "Headline": "not reached",
+        "Note": "",
+        "Why": "A layer below does not work, so there was nothing to try here."
+      },
+      {
+        "Status": 2,
+        "Headline": "not reached",
+        "Note": "",
+        "Why": "A layer below does not work, so there was nothing to try here."
+      }
+    ],
+    "Findings": [
+      {
+        "Status": 6,
+        "Layer": 1,
+        "Title": "missing.example does not exist.",
+        "Detail": "The answer was NXDOMAIN, and the servers of example, which would know, say the same. missing.example is not registered, or its registration ran out.",
+        "Topic": "NXDOMAIN, NODATA and SERVFAIL"
+      }
+    ]
+  },
+  "measured": {
+    "target": {
+      "host": "missing.example",
+      "ip": "",
+      "port": 443,
+      "scheme": "https",
+      "path": "/",
+      "assume": "no port or scheme given: assumed https on port 443"
+    },
+    "time": "2026-12-25T19:19:50.726885-03:00",
+    "check": 1,
+    "done": true,
+    "local": {
+      "routes": [
+        {
+          "dest": "2001:db8:40::1",
+          "iface": "en0",
+          "source": "2001:db8:1::5c",
+          "gateway": "fe80::1",
+          "prefix": "default",
+          "mtu": 1500
+        },
+        {
+          "dest": "203.0.113.40",
+          "iface": "en0",
+          "source": "192.168.1.23",
+          "gateway": "192.168.1.1",
+          "prefix": "default",
+          "mtu": 1500
+        }
+      ],
+      "resolvers": [
+        "192.168.1.1"
+      ],
+      "links": 1
+    },
+    "dns": {
+      "time": 9265037,
+      "failure": "notfound",
+      "err": "no such host",
+      "answers": [
+        {
+          "server": "192.168.1.1",
+          "type": 1,
+          "rcode": 3,
+          "time": 3063807
+        },
+        {
+          "server": "192.168.1.1",
+          "type": 28,
+          "rcode": 3,
+          "time": 3153813
+        },
+        {
+          "server": "192.168.1.1",
+          "type": 65,
+          "rcode": 3,
+          "time": 3960276
+        }
+      ],
+      "walk": [
+        {
+          "zone": ".",
+          "server": "k.root-servers.net",
+          "addr": "193.0.14.129",
+          "name": "missing.example",
+          "type": 1,
+          "time": 18851472,
+          "result": "referral",
+          "to": "example",
+          "records": [
+            {
+              "name": "example",
+              "type": 2,
+              "ttl": 172800,
+              "value": "a.nic.example"
+            },
+            {
+              "name": "example",
+              "type": 2,
+              "ttl": 172800,
+              "value": "b.nic.example"
+            }
+          ],
+          "ttl": 172800
+        },
+        {
+          "zone": "example",
+          "server": "b.nic.example",
+          "addr": "198.51.100.53",
+          "name": "missing.example",
+          "type": 1,
+          "time": 32857278,
+          "result": "nxdomain",
+          "ttl": 900,
+          "aa": true
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,479 @@
+{
+  "status": "broken",
+  "verdict": {
+    "Status": 6,
+    "Summary": "No answer from port 443: the packets are dropped.",
+    "Layers": [
+      {
+        "Status": 3,
+        "Headline": "en0",
+        "Note": "via fe80::1",
+        "Why": "Packets leave through en0, through the gateway fe80::1."
+      },
+      {
+        "Status": 3,
+        "Headline": "8.9 ms",
+        "Note": "2 addresses",
+        "Why": "The system's resolver says firewall.example is at 2001:db8:40::1 and 203.0.113.40. Caches may keep that for 4 minutes more."
+      },
+      {
+        "Status": 3,
+        "Headline": "8 hops",
+        "Note": "25 ms to the last",
+        "Why": "Every probe of the target was answered."
+      },
+      {
+        "Status": 6,
+        "Headline": "no answer",
+        "Note": "in 5.00 s",
+        "Why": "No answer came: neither yes nor no."
+      },
+      {
+        "Status": 2,
+        "Headline": "not reached",
+        "Note": "",
+        "Why": "A layer below does not work, so there was nothing to try here."
+      },
+      {
+        "Status": 2,
+        "Headline": "not reached",
+        "Note": "",
+        "Why": "A layer below does not work, so there was nothing to try here."
+      }
+    ],
+    "Findings": [
+      {
+        "Status": 6,
+        "Layer": 3,
+        "Title": "No answer from port 443: the packets are dropped.",
+        "Detail": "The machine itself answers probes, so it is up and reachable: a firewall, at the target or just before it, drops what goes to port 443.",
+        "Topic": "The TCP handshake: refused, dropped, unreachable"
+      }
+    ]
+  },
+  "measured": {
+    "target": {
+      "host": "firewall.example",
+      "ip": "",
+      "port": 443,
+      "scheme": "https",
+      "path": "/",
+      "assume": "no port or scheme given: assumed https on port 443"
+    },
+    "time": "2026-12-25T19:19:50.712122-03:00",
+    "check": 1,
+    "done": true,
+    "local": {
+      "routes": [
+        {
+          "dest": "2001:db8:40::1",
+          "iface": "en0",
+          "source": "2001:db8:1::5c",
+          "gateway": "fe80::1",
+          "prefix": "default",
+          "mtu": 1500
+        },
+        {
+          "dest": "203.0.113.40",
+          "iface": "en0",
+          "source": "192.168.1.23",
+          "gateway": "192.168.1.1",
+          "prefix": "default",
+          "mtu": 1500
+        }
+      ],
+      "resolvers": [
+        "192.168.1.1"
+      ],
+      "links": 1
+    },
+    "dns": {
+      "addrs": [
+        "2001:db8:40::1",
+        "203.0.113.40"
+      ],
+      "time": 8859884,
+      "answers": [
+        {
+          "server": "192.168.1.1",
+          "type": 1,
+          "rcode": 0,
+          "records": [
+            {
+              "name": "firewall.example",
+              "type": 1,
+              "ttl": 270,
+              "value": "203.0.113.40",
+              "addr": "203.0.113.40"
+            }
+          ],
+          "time": 3022295
+        },
+        {
+          "server": "192.168.1.1",
+          "type": 28,
+          "rcode": 0,
+          "records": [
+            {
+              "name": "firewall.example",
+              "type": 28,
+              "ttl": 270,
+              "value": "2001:db8:40::1",
+              "addr": "2001:db8:40::1"
+            }
+          ],
+          "time": 3196310
+        },
+        {
+          "server": "192.168.1.1",
+          "type": 65,
+          "rcode": 0,
+          "records": [
+            {
+              "name": "firewall.example",
+              "type": 65,
+              "ttl": 300,
+              "value": "1 . alpn=h3,h2",
+              "alpn": [
+                "h3",
+                "h2"
+              ]
+            }
+          ],
+          "time": 3974665
+        }
+      ],
+      "walk": [
+        {
+          "zone": ".",
+          "server": "k.root-servers.net",
+          "addr": "193.0.14.129",
+          "name": "firewall.example",
+          "type": 1,
+          "time": 18776767,
+          "result": "referral",
+          "to": "example",
+          "records": [
+            {
+              "name": "example",
+              "type": 2,
+              "ttl": 172800,
+              "value": "a.nic.example"
+            },
+            {
+              "name": "example",
+              "type": 2,
+              "ttl": 172800,
+              "value": "b.nic.example"
+            }
+          ],
+          "ttl": 172800
+        },
+        {
+          "zone": "example",
+          "server": "b.nic.example",
+          "addr": "198.51.100.53",
+          "name": "firewall.example",
+          "type": 1,
+          "time": 31221257,
+          "result": "referral",
+          "to": "firewall.example",
+          "records": [
+            {
+              "name": "firewall.example",
+              "type": 2,
+              "ttl": 172800,
+              "value": "ns1.dns-host.example"
+            },
+            {
+              "name": "firewall.example",
+              "type": 2,
+              "ttl": 172800,
+              "value": "ns2.dns-host.example"
+            }
+          ],
+          "ttl": 86400
+        },
+        {
+          "zone": "firewall.example",
+          "server": "ns1.dns-host.example",
+          "addr": "198.51.100.201",
+          "name": "firewall.example",
+          "type": 1,
+          "time": 24861467,
+          "result": "found",
+          "records": [
+            {
+              "name": "firewall.example",
+              "type": 1,
+              "ttl": 300,
+              "value": "203.0.113.40",
+              "addr": "203.0.113.40"
+            }
+          ],
+          "ttl": 300,
+          "aa": true
+        }
+      ]
+    },
+    "path": {
+      "dest": "2001:db8:40::1",
+      "method": "ICMP echo",
+      "rounds": 12,
+      "hops": [
+        {
+          "addrs": [
+            {
+              "addr": "2001:db8:1::1",
+              "name": "router.home",
+              "got": 12
+            }
+          ],
+          "sent": 12,
+          "got": 12,
+          "last": 2029305,
+          "best": 1886158,
+          "worst": 2403353,
+          "sum": 25605767,
+          "past": [
+            2075063,
+            2317754,
+            2128553,
+            2164596,
+            2037769,
+            2026090,
+            2403353,
+            2304239,
+            2236675,
+            1996212,
+            1886158,
+            2029305
+          ]
+        },
+        {
+          "addrs": [
+            {
+              "addr": "2001:db8:ffff::1",
+              "name": "bras1.isp.example",
+              "got": 12
+            }
+          ],
+          "sent": 12,
+          "got": 12,
+          "last": 5732323,
+          "best": 5095826,
+          "worst": 5819180,
+          "sum": 65978267,
+          "past": [
+            5800406,
+            5717044,
+            5461168,
+            5411542,
+            5412150,
+            5215486,
+            5095826,
+            5397064,
+            5819180,
+            5257011,
+            5659067,
+            5732323
+          ]
+        },
+        {
+          "sent": 12,
+          "got": 0,
+          "last": 0,
+          "best": 0,
+          "worst": 0,
+          "sum": 0,
+          "past": [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        },
+        {
+          "addrs": [
+            {
+              "addr": "2001:db8:ffff:8::2",
+              "name": "core2.lis.isp.example",
+              "got": 6
+            }
+          ],
+          "sent": 12,
+          "got": 6,
+          "last": 8236155,
+          "best": 8106477,
+          "worst": 8453963,
+          "sum": 49901427,
+          "past": [
+            -1,
+            8453963,
+            8453699,
+            8348483,
+            -1,
+            8106477,
+            -1,
+            8302650,
+            -1,
+            -1,
+            -1,
+            8236155
+          ]
+        },
+        {
+          "addrs": [
+            {
+              "addr": "2001:db8:ee::12",
+              "name": "ae4.cr1.mad.transit.example",
+              "got": 7
+            },
+            {
+              "addr": "2001:db8:ee::11",
+              "name": "ae4.cr1.mad.transit.example",
+              "got": 5
+            }
+          ],
+          "sent": 12,
+          "got": 12,
+          "last": 13500735,
+          "best": 12982611,
+          "worst": 14324643,
+          "sum": 163298733,
+          "past": [
+            14009648,
+            12982611,
+            14311321,
+            13407892,
+            14324643,
+            13544306,
+            13600058,
+            13289692,
+            13346424,
+            13673566,
+            13307837,
+            13500735
+          ]
+        },
+        {
+          "addrs": [
+            {
+              "addr": "2001:db8:ee::31",
+              "name": "ae1.cr2.par.transit.example",
+              "got": 12
+            }
+          ],
+          "sent": 12,
+          "got": 12,
+          "last": 37556285,
+          "best": 34843193,
+          "worst": 37879448,
+          "sum": 440782822,
+          "past": [
+            37299600,
+            36164538,
+            37879448,
+            35666446,
+            37500251,
+            37569482,
+            34843193,
+            35033458,
+            37302808,
+            36813660,
+            37153653,
+            37556285
+          ]
+        },
+        {
+          "addrs": [
+            {
+              "addr": "2001:db8:40:f::1",
+              "name": "edge3.par.cdn.example",
+              "got": 12
+            }
+          ],
+          "sent": 12,
+          "got": 12,
+          "last": 23548164,
+          "best": 22731207,
+          "worst": 25031839,
+          "sum": 287982581,
+          "past": [
+            23661855,
+            24689740,
+            23937432,
+            23867256,
+            24931993,
+            24408400,
+            22731207,
+            24039304,
+            25031839,
+            23453447,
+            23681944,
+            23548164
+          ]
+        },
+        {
+          "addrs": [
+            {
+              "addr": "2001:db8:40::1",
+              "got": 12
+            }
+          ],
+          "sent": 12,
+          "got": 12,
+          "last": 23757646,
+          "best": 23757646,
+          "worst": 25816406,
+          "sum": 298079689,
+          "past": [
+            24119421,
+            24938281,
+            25709921,
+            25271502,
+            23963903,
+            25106158,
+            24420200,
+            23795790,
+            25816406,
+            25655805,
+            25524656,
+            23757646
+          ]
+        }
+      ],
+      "reached": true
+    },
+    "tcp": {
+      "attempts": [
+        {
+          "addr": "[2001:db8:40::1]:443",
+          "outcome": "timeout",
+          "time": 5000000000,
+          "err": "no answer in time"
+        },
+        {
+          "addr": "203.0.113.40:443",
+          "outcome": "timeout",
+          "time": 5000000000,
+          "err": "no answer in time"
+        }
+      ],
+      "chosen": -1
+    },
+    "mtu": {
+      "link": 1500,
+      "path": 1500,
+      "tested_by": "ICMP echo"
+    }
+  }
+}

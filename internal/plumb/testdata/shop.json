@@ -1,0 +1,576 @@
+{
+  "status": "fine",
+  "verdict": {
+    "Status": 3,
+    "Summary": "shop.example works: it answered in 143 ms, 58 ms of it waiting for the server.",
+    "Layers": [
+      {
+        "Status": 3,
+        "Headline": "en0",
+        "Note": "via fe80::1",
+        "Why": "Packets leave through en0, through the gateway fe80::1."
+      },
+      {
+        "Status": 3,
+        "Headline": "9.1 ms",
+        "Note": "2 addresses",
+        "Why": "The system's resolver says shop.example is at 2001:db8:40::1 and 203.0.113.40. Caches may keep that for 4 minutes more."
+      },
+      {
+        "Status": 3,
+        "Headline": "8 hops",
+        "Note": "24 ms to the last",
+        "Why": "Every probe of the target was answered."
+      },
+      {
+        "Status": 3,
+        "Headline": "25 ms",
+        "Note": "over IPv6",
+        "Why": "2001:db8:40::1 accepts connections on port 443. The handshake is one round trip: 25 ms."
+      },
+      {
+        "Status": 3,
+        "Headline": "TLS 1.3",
+        "Note": "32 ms",
+        "Why": "The certificate is for this name, is good for 52 days more, and Example Root X2 (Example Trust) vouches for it."
+      },
+      {
+        "Status": 3,
+        "Headline": "200 OK",
+        "Note": "HTTP/2",
+        "Why": "shop.example answered in 143 ms, 58 ms of it waiting for the first byte. It came through a proxy (Via: 1.1 edge3.par.cdn.example)."
+      }
+    ],
+    "Findings": []
+  },
+  "measured": {
+    "target": {
+      "host": "shop.example",
+      "ip": "",
+      "port": 443,
+      "scheme": "https",
+      "path": "/",
+      "assume": "no port or scheme given: assumed https on port 443"
+    },
+    "time": "2026-12-25T19:19:50.680905-03:00",
+    "check": 1,
+    "done": true,
+    "local": {
+      "routes": [
+        {
+          "dest": "2001:db8:40::1",
+          "iface": "en0",
+          "source": "2001:db8:1::5c",
+          "gateway": "fe80::1",
+          "prefix": "default",
+          "mtu": 1500
+        },
+        {
+          "dest": "203.0.113.40",
+          "iface": "en0",
+          "source": "192.168.1.23",
+          "gateway": "192.168.1.1",
+          "prefix": "default",
+          "mtu": 1500
+        }
+      ],
+      "resolvers": [
+        "192.168.1.1"
+      ],
+      "links": 1
+    },
+    "dns": {
+      "addrs": [
+        "2001:db8:40::1",
+        "203.0.113.40"
+      ],
+      "time": 9129694,
+      "answers": [
+        {
+          "server": "192.168.1.1",
+          "type": 1,
+          "rcode": 0,
+          "records": [
+            {
+              "name": "shop.example",
+              "type": 1,
+              "ttl": 270,
+              "value": "203.0.113.40",
+              "addr": "203.0.113.40"
+            }
+          ],
+          "time": 2966478
+        },
+        {
+          "server": "192.168.1.1",
+          "type": 28,
+          "rcode": 0,
+          "records": [
+            {
+              "name": "shop.example",
+              "type": 28,
+              "ttl": 270,
+              "value": "2001:db8:40::1",
+              "addr": "2001:db8:40::1"
+            }
+          ],
+          "time": 3207529
+        },
+        {
+          "server": "192.168.1.1",
+          "type": 65,
+          "rcode": 0,
+          "records": [
+            {
+              "name": "shop.example",
+              "type": 65,
+              "ttl": 300,
+              "value": "1 . alpn=h3,h2",
+              "alpn": [
+                "h3",
+                "h2"
+              ]
+            }
+          ],
+          "time": 3810985
+        }
+      ],
+      "walk": [
+        {
+          "zone": ".",
+          "server": "k.root-servers.net",
+          "addr": "193.0.14.129",
+          "name": "shop.example",
+          "type": 1,
+          "time": 18874231,
+          "result": "referral",
+          "to": "example",
+          "records": [
+            {
+              "name": "example",
+              "type": 2,
+              "ttl": 172800,
+              "value": "a.nic.example"
+            },
+            {
+              "name": "example",
+              "type": 2,
+              "ttl": 172800,
+              "value": "b.nic.example"
+            }
+          ],
+          "ttl": 172800
+        },
+        {
+          "zone": "example",
+          "server": "b.nic.example",
+          "addr": "198.51.100.53",
+          "name": "shop.example",
+          "type": 1,
+          "time": 30695582,
+          "result": "referral",
+          "to": "shop.example",
+          "records": [
+            {
+              "name": "shop.example",
+              "type": 2,
+              "ttl": 172800,
+              "value": "ns1.dns-host.example"
+            },
+            {
+              "name": "shop.example",
+              "type": 2,
+              "ttl": 172800,
+              "value": "ns2.dns-host.example"
+            }
+          ],
+          "ttl": 86400
+        },
+        {
+          "zone": "shop.example",
+          "server": "ns1.dns-host.example",
+          "addr": "198.51.100.201",
+          "name": "shop.example",
+          "type": 1,
+          "time": 25491794,
+          "result": "found",
+          "records": [
+            {
+              "name": "shop.example",
+              "type": 1,
+              "ttl": 300,
+              "value": "203.0.113.40",
+              "addr": "203.0.113.40"
+            }
+          ],
+          "ttl": 300,
+          "aa": true
+        }
+      ]
+    },
+    "path": {
+      "dest": "2001:db8:40::1",
+      "method": "ICMP echo",
+      "rounds": 12,
+      "hops": [
+        {
+          "addrs": [
+            {
+              "addr": "2001:db8:1::1",
+              "name": "router.home",
+              "got": 12
+            }
+          ],
+          "sent": 12,
+          "got": 12,
+          "last": 2089586,
+          "best": 1881313,
+          "worst": 2344175,
+          "sum": 25837123,
+          "past": [
+            2237052,
+            2206768,
+            2298849,
+            2262896,
+            2112681,
+            2025869,
+            1881313,
+            2138018,
+            2188439,
+            2051477,
+            2344175,
+            2089586
+          ]
+        },
+        {
+          "addrs": [
+            {
+              "addr": "2001:db8:ffff::1",
+              "name": "bras1.isp.example",
+              "got": 12
+            }
+          ],
+          "sent": 12,
+          "got": 12,
+          "last": 5708307,
+          "best": 5120417,
+          "worst": 5831435,
+          "sum": 65839531,
+          "past": [
+            5304778,
+            5633364,
+            5527717,
+            5340260,
+            5530989,
+            5640170,
+            5715544,
+            5831435,
+            5243080,
+            5120417,
+            5243470,
+            5708307
+          ]
+        },
+        {
+          "sent": 12,
+          "got": 0,
+          "last": 0,
+          "best": 0,
+          "worst": 0,
+          "sum": 0,
+          "past": [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        },
+        {
+          "addrs": [
+            {
+              "addr": "2001:db8:ffff:8::2",
+              "name": "core2.lis.isp.example",
+              "got": 8
+            }
+          ],
+          "sent": 12,
+          "got": 8,
+          "last": 8028000,
+          "best": 8010684,
+          "worst": 8552137,
+          "sum": 65462044,
+          "past": [
+            8279741,
+            -1,
+            8235392,
+            -1,
+            8067408,
+            -1,
+            8010684,
+            8031803,
+            -1,
+            8552137,
+            8256879,
+            8028000
+          ]
+        },
+        {
+          "addrs": [
+            {
+              "addr": "2001:db8:ee::12",
+              "name": "ae4.cr1.mad.transit.example",
+              "got": 7
+            },
+            {
+              "addr": "2001:db8:ee::11",
+              "name": "ae4.cr1.mad.transit.example",
+              "got": 5
+            }
+          ],
+          "sent": 12,
+          "got": 12,
+          "last": 13984301,
+          "best": 12919690,
+          "worst": 14253943,
+          "sum": 165540928,
+          "past": [
+            13893330,
+            13469899,
+            14063562,
+            13685643,
+            13883823,
+            13848058,
+            13952946,
+            13873263,
+            12919690,
+            14253943,
+            13712470,
+            13984301
+          ]
+        },
+        {
+          "addrs": [
+            {
+              "addr": "2001:db8:ee::31",
+              "name": "ae1.cr2.par.transit.example",
+              "got": 12
+            }
+          ],
+          "sent": 12,
+          "got": 12,
+          "last": 37955674,
+          "best": 34964591,
+          "worst": 38150153,
+          "sum": 443786149,
+          "past": [
+            35558562,
+            38150153,
+            36032713,
+            37273168,
+            38148433,
+            37503787,
+            35506706,
+            37168674,
+            34964591,
+            37637668,
+            37886020,
+            37955674
+          ]
+        },
+        {
+          "addrs": [
+            {
+              "addr": "2001:db8:40:f::1",
+              "name": "edge3.par.cdn.example",
+              "got": 12
+            }
+          ],
+          "sent": 12,
+          "got": 12,
+          "last": 22656692,
+          "best": 22656692,
+          "worst": 24885515,
+          "sum": 286375832,
+          "past": [
+            24175416,
+            24611577,
+            23023750,
+            22999452,
+            24589834,
+            23077754,
+            24347324,
+            24885515,
+            24053835,
+            23514016,
+            24440667,
+            22656692
+          ]
+        },
+        {
+          "addrs": [
+            {
+              "addr": "2001:db8:40::1",
+              "got": 12
+            }
+          ],
+          "sent": 12,
+          "got": 12,
+          "last": 23571061,
+          "best": 23571061,
+          "worst": 25928721,
+          "sum": 293526117,
+          "past": [
+            23986419,
+            25857843,
+            23938826,
+            23986498,
+            25335892,
+            23934109,
+            25458650,
+            24026100,
+            25928721,
+            23619178,
+            23882820,
+            23571061
+          ]
+        }
+      ],
+      "reached": true
+    },
+    "tcp": {
+      "attempts": [
+        {
+          "addr": "[2001:db8:40::1]:443",
+          "outcome": "connected",
+          "time": 24574699,
+          "info": {
+            "rtt": 24574699,
+            "rttvar": 12287349,
+            "mss": 1428,
+            "cwnd": 14280,
+            "retrans": 0
+          }
+        },
+        {
+          "addr": "203.0.113.40:443",
+          "outcome": "connected",
+          "time": 25141227,
+          "info": {
+            "rtt": 25141227,
+            "rttvar": 12570613,
+            "mss": 1428,
+            "cwnd": 14280,
+            "retrans": 0
+          }
+        }
+      ],
+      "chosen": 0
+    },
+    "tls": {
+      "server_name": "shop.example",
+      "version": "TLS 1.3",
+      "cipher": "TLS_AES_128_GCM_SHA256",
+      "curve": "X25519MLKEM768",
+      "alpn": "h2",
+      "time": 32008984,
+      "chain": [
+        {
+          "subject": "shop.example",
+          "issuer": "Example CA E7 (Example Trust)",
+          "names": [
+            "shop.example",
+            "www.shop.example"
+          ],
+          "not_before": "2026-11-17T19:19:50.680905-03:00",
+          "not_after": "2027-02-15T19:19:50.680905-03:00",
+          "key": "ECDSA P-256",
+          "signature": "ECDSA-SHA384"
+        },
+        {
+          "subject": "Example CA E7 (Example Trust)",
+          "issuer": "Example Root X2 (Example Trust)",
+          "not_before": "2024-12-25T19:19:50.680905-03:00",
+          "not_after": "2029-12-25T19:19:50.680905-03:00",
+          "key": "ECDSA P-384",
+          "signature": "SHA256-RSA",
+          "ca": true
+        }
+      ],
+      "trusted": "Example Root X2 (Example Trust)"
+    },
+    "http": {
+      "hops": [
+        {
+          "url": "https://shop.example/",
+          "addr": "[2001:db8:40::1]:443",
+          "proto": "HTTP/2.0",
+          "status": 200,
+          "headers": [
+            {
+              "name": "Server",
+              "value": "cdn"
+            },
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=utf-8"
+            },
+            {
+              "name": "Via",
+              "value": "1.1 edge3.par.cdn.example"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "public, max-age=60"
+            },
+            {
+              "name": "Age",
+              "value": "12"
+            },
+            {
+              "name": "X-Cache",
+              "value": "HIT"
+            },
+            {
+              "name": "Alt-Svc",
+              "value": "h3=\":443\"; ma=86400"
+            },
+            {
+              "name": "Strict-Transport-Security",
+              "value": "max-age=31536000"
+            }
+          ],
+          "phases": {
+            "dns": 9129694,
+            "tcp": 24574699,
+            "tls": 32008984,
+            "wait": 58393752,
+            "download": 19235750
+          },
+          "bytes": 48211
+        }
+      ]
+    },
+    "quic": {
+      "advertised": "the Alt-Svc header",
+      "answered": true,
+      "versions": [
+        "v1",
+        "v2"
+      ],
+      "time": 23143407
+    },
+    "mtu": {
+      "link": 1500,
+      "path": 1500,
+      "tested_by": "ICMP echo"
+    }
+  }
+}

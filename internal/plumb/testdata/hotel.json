@@ -1,0 +1,275 @@
+{
+  "status": "broken",
+  "verdict": {
+    "Status": 6,
+    "Summary": "The certificate is for another name, not hotel.example.",
+    "Layers": [
+      {
+        "Status": 3,
+        "Headline": "en0",
+        "Note": "directly",
+        "Why": "Packets leave through en0, on the same link, so packets go there without a router."
+      },
+      {
+        "Status": 5,
+        "Headline": "9.5 ms",
+        "Note": "1 address",
+        "Why": "The system's resolver says hotel.example is at 10.10.0.1. Caches may keep that for 5 seconds more."
+      },
+      {
+        "Status": 3,
+        "Headline": "1 hop",
+        "Note": "4.4 ms to the last",
+        "Why": "Every probe of the target was answered."
+      },
+      {
+        "Status": 3,
+        "Headline": "4.0 ms",
+        "Note": "over IPv4",
+        "Why": "10.10.0.1 accepts connections on port 443. The handshake is one round trip: 4.0 ms."
+      },
+      {
+        "Status": 6,
+        "Headline": "wrong name",
+        "Note": "33 ms",
+        "Why": "The certificate is for login.hotel-wifi.example."
+      },
+      {
+        "Status": 2,
+        "Headline": "not reached",
+        "Note": "",
+        "Why": "A layer below does not work, so there was nothing to try here."
+      }
+    ],
+    "Findings": [
+      {
+        "Status": 6,
+        "Layer": 4,
+        "Title": "The certificate is for another name, not hotel.example.",
+        "Detail": "It is for login.hotel-wifi.example. The server was not set up for this name, or DNS leads to the wrong server. On a hotel, airport or café network, it may be the sign-in page answering in the server's place: open any http:// page in a browser.",
+        "Topic": "Certificates, and what goes wrong with them"
+      },
+      {
+        "Status": 5,
+        "Layer": 1,
+        "Title": "Your resolver gives a private address, and the public DNS a public one.",
+        "Detail": "Here hotel.example is 10.10.0.1; for everyone else it is 203.0.113.40. Companies do this on purpose (split DNS), and so do the sign-in pages of hotel and airport networks.",
+        "Topic": "TTLs, caches and answers that disagree"
+      }
+    ]
+  },
+  "measured": {
+    "target": {
+      "host": "hotel.example",
+      "ip": "",
+      "port": 443,
+      "scheme": "https",
+      "path": "/",
+      "assume": "no port or scheme given: assumed https on port 443"
+    },
+    "time": "2026-12-25T19:19:50.697181-03:00",
+    "check": 1,
+    "done": true,
+    "local": {
+      "routes": [
+        {
+          "dest": "10.10.0.1",
+          "iface": "en0",
+          "source": "10.10.3.77",
+          "prefix": "10.10.0.0/16",
+          "mtu": 1500
+        }
+      ],
+      "resolvers": [
+        "10.10.0.1"
+      ],
+      "links": 1
+    },
+    "dns": {
+      "addrs": [
+        "10.10.0.1"
+      ],
+      "time": 9451537,
+      "answers": [
+        {
+          "server": "192.168.1.1",
+          "type": 1,
+          "rcode": 0,
+          "records": [
+            {
+              "name": "hotel.example",
+              "type": 1,
+              "ttl": 5,
+              "value": "10.10.0.1",
+              "addr": "10.10.0.1"
+            }
+          ],
+          "time": 3061143
+        }
+      ],
+      "walk": [
+        {
+          "zone": ".",
+          "server": "k.root-servers.net",
+          "addr": "193.0.14.129",
+          "name": "hotel.example",
+          "type": 1,
+          "time": 18523744,
+          "result": "referral",
+          "to": "example",
+          "records": [
+            {
+              "name": "example",
+              "type": 2,
+              "ttl": 172800,
+              "value": "a.nic.example"
+            },
+            {
+              "name": "example",
+              "type": 2,
+              "ttl": 172800,
+              "value": "b.nic.example"
+            }
+          ],
+          "ttl": 172800
+        },
+        {
+          "zone": "example",
+          "server": "b.nic.example",
+          "addr": "198.51.100.53",
+          "name": "hotel.example",
+          "type": 1,
+          "time": 31503905,
+          "result": "referral",
+          "to": "hotel.example",
+          "records": [
+            {
+              "name": "hotel.example",
+              "type": 2,
+              "ttl": 172800,
+              "value": "ns1.dns-host.example"
+            },
+            {
+              "name": "hotel.example",
+              "type": 2,
+              "ttl": 172800,
+              "value": "ns2.dns-host.example"
+            }
+          ],
+          "ttl": 86400
+        },
+        {
+          "zone": "hotel.example",
+          "server": "ns1.dns-host.example",
+          "addr": "198.51.100.201",
+          "name": "hotel.example",
+          "type": 1,
+          "time": 27808986,
+          "result": "found",
+          "records": [
+            {
+              "name": "hotel.example",
+              "type": 1,
+              "ttl": 300,
+              "value": "203.0.113.40",
+              "addr": "203.0.113.40"
+            }
+          ],
+          "ttl": 300,
+          "aa": true
+        }
+      ]
+    },
+    "path": {
+      "dest": "10.10.0.1",
+      "method": "ICMP echo",
+      "rounds": 12,
+      "hops": [
+        {
+          "addrs": [
+            {
+              "addr": "10.10.0.1",
+              "name": "login.hotel-wifi.example",
+              "got": 12
+            }
+          ],
+          "sent": 12,
+          "got": 12,
+          "last": 4427048,
+          "best": 3981202,
+          "worst": 4582742,
+          "sum": 52367785,
+          "past": [
+            4539110,
+            4307093,
+            4287820,
+            4489542,
+            4561782,
+            4582742,
+            4191142,
+            4456824,
+            4168279,
+            4375201,
+            3981202,
+            4427048
+          ]
+        }
+      ],
+      "reached": true
+    },
+    "tcp": {
+      "attempts": [
+        {
+          "addr": "10.10.0.1:443",
+          "outcome": "connected",
+          "time": 4002475,
+          "info": {
+            "rtt": 4002475,
+            "rttvar": 2001237,
+            "mss": 1428,
+            "cwnd": 14280,
+            "retrans": 0
+          }
+        }
+      ],
+      "chosen": 0
+    },
+    "tls": {
+      "server_name": "hotel.example",
+      "version": "TLS 1.3",
+      "cipher": "TLS_AES_128_GCM_SHA256",
+      "curve": "X25519MLKEM768",
+      "alpn": "h2",
+      "time": 32998320,
+      "chain": [
+        {
+          "subject": "login.hotel-wifi.example",
+          "issuer": "Example CA E7 (Example Trust)",
+          "names": [
+            "login.hotel-wifi.example"
+          ],
+          "not_before": "2027-04-14T19:19:50.697181-03:00",
+          "not_after": "2027-07-13T19:19:50.697181-03:00",
+          "key": "ECDSA P-256",
+          "signature": "ECDSA-SHA384"
+        },
+        {
+          "subject": "Example CA E7 (Example Trust)",
+          "issuer": "Example Root X2 (Example Trust)",
+          "not_before": "2024-12-25T19:19:50.697181-03:00",
+          "not_after": "2029-12-25T19:19:50.697181-03:00",
+          "key": "ECDSA P-384",
+          "signature": "SHA256-RSA",
+          "ca": true
+        }
+      ],
+      "problem": "wrongname",
+      "detail": "certificate is valid for login.hotel-wifi.example, not hotel.example"
+    },
+    "mtu": {
+      "link": 1500,
+      "path": 1500,
+      "tested_by": "ICMP echo"
+    }
+  }
+}
