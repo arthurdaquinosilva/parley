@@ -717,3 +717,26 @@ func FuzzFiles(f *testing.F) {
 		}
 	})
 }
+
+// A fast server's answer may arrive before Go says that the request was
+// written: the wait still counts from when its last part was handed over.
+func TestWaitWhenWrittenLate(t *testing.T) {
+	t0 := time.Now()
+	at := func(ms int) time.Time { return t0.Add(time.Duration(ms) * time.Millisecond) }
+	for name, c := range map[string]struct {
+		handed, wrote time.Time
+		sending       bool
+		send, wait    int
+	}{
+		"in order":             {at(2), at(3), false, 3, 7},
+		"said late":            {at(2), at(11), false, 2, 8},
+		"never said":           {at(2), time.Time{}, false, 2, 8},
+		"answered in the body": {at(9), at(12), true, 10, 0},
+	} {
+		st := &connState{started: t0, gotConn: t0, handed: c.handed, wrote: c.wrote, sending: c.sending, firstByte: at(10), allDone: at(15)}
+		p := st.phases()
+		if p.Send != at(c.send).Sub(t0) || p.Wait != at(c.wait).Sub(t0) || p.Download != at(5).Sub(t0) {
+			t.Errorf("%s: %+v", name, p)
+		}
+	}
+}

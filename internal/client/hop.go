@@ -100,9 +100,11 @@ func (s *sender) hop(ctx context.Context, h *exchange.Hop, u *url.URL) (*http.Re
 			io.Closer
 		}{&sentCounter{rc, st}, rc}
 		req.ContentLength = s.body.size
+		st.sending = true
 		if s.body.size == 0 {
 			rc.Close()
 			req.Body = http.NoBody
+			st.sending = false
 		}
 		switch {
 		case s.body.size < 0:
@@ -211,10 +213,14 @@ type connState struct {
 	connectStart, connectDone          time.Time
 	tlsStart, tlsDone                  time.Time
 	gotConn, wrote, firstByte, allDone time.Time
-	addr                               string
-	reused                             bool
-	conns                              int
-	sent                               int64
+	// handed is when the last part of the request was handed to the
+	// connection; sending says that some of the body is still to come.
+	handed  time.Time
+	sending bool
+	addr    string
+	reused  bool
+	conns   int
+	sent    int64
 }
 
 func (c *connState) set(t *time.Time, what string) {
@@ -259,6 +265,7 @@ func (c *connState) trace() *httptrace.ClientTrace {
 				c.addr = a.String()
 			}
 		},
+		WroteHeaders:         func() { c.set(&c.handed, "") },
 		WroteRequest:         func(httptrace.WroteRequestInfo) { c.set(&c.wrote, "waiting for the response") },
 		GotFirstResponseByte: func() { c.set(&c.firstByte, "") },
 	}
@@ -314,7 +321,11 @@ func (c *connState) phases() exchange.Phases {
 	}
 	wrote := c.wrote
 	if !c.firstByte.IsZero() && (wrote.IsZero() || wrote.After(c.firstByte)) {
-		wrote = c.firstByte // it answered before the body was all sent
+		// Go may say that all was written only after a fast answer.
+		wrote = c.handed
+		if c.sending || wrote.IsZero() || wrote.After(c.firstByte) {
+			wrote = c.firstByte // it answered before the body was all sent
+		}
 	}
 	p.Send = span(c.gotConn, wrote)
 	if !wrote.IsZero() {
@@ -333,6 +344,7 @@ func (s *sentCounter) Read(p []byte) (int, error) {
 	n, err := s.r.Read(p)
 	s.st.mu.Lock()
 	s.st.sent += int64(n)
+	s.st.handed, s.st.sending = time.Now(), err == nil
 	s.st.mu.Unlock()
 	return n, err
 }
