@@ -15,6 +15,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"net/http/httptrace"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -738,5 +739,55 @@ func TestWaitWhenWrittenLate(t *testing.T) {
 		if p.Send != at(c.send).Sub(t0) || p.Wait != at(c.wait).Sub(t0) || p.Download != at(5).Sub(t0) {
 			t.Errorf("%s: %+v", name, p)
 		}
+	}
+}
+
+// Go reads a body once more after its last byte, perhaps after the answer.
+func TestWaitAfterLastByte(t *testing.T) {
+	st := &connState{started: time.Now(), gotConn: time.Now(), sending: true}
+	c := &sentCounter{strings.NewReader("body"), st, 4}
+	c.Read(make([]byte, 10))
+	last := st.handed
+	time.Sleep(2 * time.Millisecond)
+	st.firstByte = time.Now()
+	c.Read(make([]byte, 10))
+	if st.handed != last || st.sending || st.phases().Wait < time.Millisecond {
+		t.Errorf("%+v", st.phases())
+	}
+}
+
+// slowEnd is a body that takes its time to say that it has ended.
+type slowEnd struct{ io.Reader }
+
+func (s slowEnd) Read(p []byte) (int, error) {
+	n, err := s.Reader.Read(p)
+	if err != nil {
+		time.Sleep(30 * time.Millisecond)
+	}
+	return n, err
+}
+
+// The same with a server: it answers while Go still looks for the body's end.
+func TestWaitWithSlowEnd(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		io.Copy(io.Discard, r.Body)
+		time.Sleep(10 * time.Millisecond)
+	}))
+	defer srv.Close()
+	st := &connState{started: time.Now(), progress: func(string) {}, sending: true}
+	req, err := http.NewRequestWithContext(httptrace.WithClientTrace(t.Context(), st.trace()), "POST", srv.URL, &sentCounter{slowEnd{strings.NewReader("body")}, st, 4})
+	if err != nil {
+		t.Fatal(err)
+	}
+	req.ContentLength = 4
+	tr := &http.Transport{}
+	defer tr.CloseIdleConnections()
+	resp, err := tr.RoundTrip(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if p := st.phases(); p.Wait < 9*time.Millisecond || p.Send > p.Wait {
+		t.Errorf("%+v", p)
 	}
 }

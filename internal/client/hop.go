@@ -98,7 +98,7 @@ func (s *sender) hop(ctx context.Context, h *exchange.Hop, u *url.URL) (*http.Re
 		req.Body = struct {
 			io.Reader
 			io.Closer
-		}{&sentCounter{rc, st}, rc}
+		}{&sentCounter{rc, st, s.body.size}, rc}
 		req.ContentLength = s.body.size
 		st.sending = true
 		if s.body.size == 0 {
@@ -336,15 +336,21 @@ func (c *connState) phases() exchange.Phases {
 }
 
 type sentCounter struct {
-	r  io.Reader
-	st *connState
+	r    io.Reader
+	st   *connState
+	size int64 // of the body; -1 when it is not known
 }
 
 func (s *sentCounter) Read(p []byte) (int, error) {
 	n, err := s.r.Read(p)
 	s.st.mu.Lock()
 	s.st.sent += int64(n)
-	s.st.handed, s.st.sending = time.Now(), err == nil
+	// After a body of a known size Go looks for more, perhaps when the
+	// answer is there already: that read hands over nothing.
+	if s.st.sending {
+		s.st.handed = time.Now()
+		s.st.sending = err == nil && (s.size < 0 || s.st.sent < s.size)
+	}
 	s.st.mu.Unlock()
 	return n, err
 }
