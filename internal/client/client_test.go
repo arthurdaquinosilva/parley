@@ -378,7 +378,7 @@ func TestTLS(t *testing.T) {
 
 	e, body := send(t, "curl --cacert "+ca+" "+srv.URL)
 	h := e.Last()
-	if e.Failure != nil || !strings.Contains(body, "HTTP/2.0") || h.TLS == nil || !h.TLS.Verified || h.TLS.ALPN != "h2" || len(h.TLS.Chain) == 0 || h.Phases.TLS <= 0 {
+	if e.Failure != nil || !strings.Contains(body, "HTTP/2") || h.TLS == nil || !h.TLS.Verified || h.TLS.ALPN != "h2" || len(h.TLS.Chain) == 0 || h.Phases.TLS <= 0 {
 		t.Errorf("%+v %+v %q", e.Failure, h.TLS, body)
 	}
 	if _, body := send(t, "curl --http1.1 --tls-max 1.2 --cacert "+ca+" "+srv.URL); !strings.Contains(body, "HTTP/1.1") {
@@ -423,7 +423,7 @@ func TestHTTP2PriorKnowledge(t *testing.T) {
 	srv.Config.Protocols.SetUnencryptedHTTP2(true)
 	srv.Start()
 	defer srv.Close()
-	if _, body := send(t, "curl --http2-prior-knowledge -g '"+srv.URL+"/{x}'"); !strings.HasPrefix(body, "GET /{x} HTTP/2.0") {
+	if _, body := send(t, "curl --http2-prior-knowledge -g '"+srv.URL+"/{x}'"); !strings.HasPrefix(body, "GET /{x} HTTP/2") {
 		t.Errorf("%q", body)
 	}
 }

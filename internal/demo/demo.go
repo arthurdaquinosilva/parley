@@ -223,7 +223,7 @@ func (s *Server) answer(h *exchange.Hop, u *url.URL, body []byte) (answer, *exch
 			return fail(exchange.Certificate, "tls", "the certificate of expired.example expired on 2026-12-01")
 		}
 	}
-	h.Protocol = "HTTP/2.0"
+	h.Protocol = "HTTP/2"
 	h.Phases.Send = ms
 	a := route(h, u, body)
 	h.Phases.Wait = 24*ms + a.wait

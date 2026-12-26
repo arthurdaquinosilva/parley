@@ -42,7 +42,8 @@ func Compare(old, e *exchange.Exchange) []Diff {
 	}
 	out := []Diff{{'#', "Status"}}
 	out = append(out, diff([]string{status(old)}, []string{status(e)})...)
-	out = append(out, Diff{'#', "Time"}, Diff{'-', Duration(old.Total)}, Diff{'+', Duration(e.Total)})
+	out = append(out, Diff{'#', "Time"})
+	out = append(out, diff([]string{Duration(old.Total)}, []string{Duration(e.Total)})...)
 	headers := func(e *exchange.Exchange) (list []string) {
 		if h := e.Last(); h != nil {
 			for _, x := range h.Headers {

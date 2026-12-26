@@ -2,8 +2,7 @@ $ parley history diff 1 13
 Status
   200 OK
 Time
-- 128 ms
-+ 128 ms
+  128 ms
 Headers
   Cache-Control: private, max-age=0
   Content-Length: 136

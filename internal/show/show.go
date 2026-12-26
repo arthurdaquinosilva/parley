@@ -250,6 +250,7 @@ func Exchange(e *exchange.Exchange) {
 	for i := range e.Hops {
 		h := &e.Hops[i]
 		h.URL, h.Reason, h.Protocol = clean.Limited(h.URL, long), clean.Limited(h.Reason, 200), clean.Limited(h.Protocol, 20)
+		h.Method, h.Address, h.Proxy, h.Because = clean.Limited(h.Method, 100), clean.Limited(h.Address, 200), clean.Limited(h.Proxy, 300), clean.Limited(h.Because, 50)
 		headers(h.Sent)
 		headers(h.Headers)
 		headers(h.Trailers)
@@ -259,6 +260,7 @@ func Exchange(e *exchange.Exchange) {
 		}
 		t := *h.TLS
 		t.Problem, t.ALPN = clean.Limited(t.Problem, 1000), clean.Limited(t.ALPN, 50)
+		t.Version, t.Cipher = clean.Limited(t.Version, 50), clean.Limited(t.Cipher, 100)
 		t.Chain = make([]exchange.Cert, len(h.TLS.Chain))
 		for j, c := range h.TLS.Chain {
 			names := make([]string, min(len(c.Names), 100))

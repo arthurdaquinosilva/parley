@@ -11,7 +11,7 @@ step. CLAUDE.md says what each part must do.
 - [x] 6. `httpfile`: saved requests, environments, values from responses, the production question
 - [x] 7. `expect`: `parley test`, JUnit
 - [x] 8. `explain` and `plumb`: the diagnosis
-- [ ] 9. UI: Request, History, Saved, Why, Learn; palette, help, mouse, demo
-- [ ] 10. `doctor`, `config`, completions, man page, crash report
+- [x] 9. UI: Request, History, Saved, Why, Learn; palette, help, mouse, demo
+- [x] 10. `doctor`, `config`, completions, man page, crash report
 - [ ] 11. README, CONTRIBUTING, SECURITY, CHANGELOG, screenshots; security review; a week of real use
 - [ ] 12. Release 1.0: GitHub, binaries, Homebrew tap (each with the user's yes)

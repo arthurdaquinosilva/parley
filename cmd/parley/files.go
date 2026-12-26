@@ -2,7 +2,6 @@ package main
 
 import (
 	"bufio"
-	"context"
 	"errors"
 	"fmt"
 	"strings"
@@ -153,7 +152,8 @@ func (a *app) runTest() int {
 			if a.ctx.Err() != nil {
 				break
 			}
-			c, mistake := a.check(a.ctx, run, q)
+			c, _, mistake := a.session.Check(a.ctx, run, q)
+			a.printCase(c)
 			wrong = wrong || mistake
 			switch {
 			case c.OK():
@@ -210,56 +210,27 @@ func (a *app) runTest() int {
 	return exitOK
 }
 
-// check sends one request of a test, unless another needed it already, and
-// prints how it went. mistake is whether the file is at fault.
-func (a *app) check(ctx context.Context, run *httpfile.Runner, q *httpfile.Request) (c expect.Case, mistake bool) {
-	safe := func(s string) string { return clean.Text(a.session.Mask.Closed().Text(s)) }
-	c = expect.Case{Name: q.Label(), Line: q.Line}
-	res := run.Result(q.Name)
-	var err error
-	if q.Name == "" || res == nil {
-		res, err = run.Run(ctx, q)
-	}
-	c.Name = safe(c.Name)
-	mark, color, status, took := "✓", style.C.Green, "", ""
-	var needs *httpfile.NeedsError
+// printCase prints how a request of a test went.
+func (a *app) printCase(c expect.Case) {
+	mark, color := "✓", style.C.Green
+	status := c.Status
 	switch {
-	case errors.As(err, &needs):
-		c.Skipped = safe("not sent: " + needs.Error())
+	case c.Skipped != "":
 		mark, color, status = "–", style.C.Yellow, c.Skipped
-	case err != nil:
-		mistake = true
-		c.Error = safe(err.Error())
-		mark, color, status = "✗", style.C.Red, c.Error
-	default:
-		e := res.Exchange
-		c.Took = e.Total
-		took = show.Duration(e.Total)
-		if e.Failure != nil {
-			c.Error = safe("no response: " + e.Failure.Message)
-			mark, color, status = "✗", style.C.Red, c.Error
-			break
-		}
-		status = safe(statusOf(e.Last()))
-		expected := q.Expect
-		if len(expected) == 0 {
-			usual, _ := expect.Parse("status < 400")
-			usual.Line = q.Line
-			expected = []expect.Expectation{usual}
-		}
-		c.Checks = len(expected)
-		for _, x := range expected {
-			if got := x.Check(e, res.Body); got != "" {
-				c.Failures = append(c.Failures, safe(fmt.Sprintf("line %d: %s: %s", x.Line, x.Text, got)))
-				mark, color = "✗", style.C.Red
-			}
-		}
+	case !c.OK():
+		mark, color = "✗", style.C.Red
 	}
-	fmt.Fprintf(a.out, "  %s %-24s %s %s\n", style.FG(color).Render(mark), clean.Limited(c.Name, 60), status, style.S.Muted.Render(took))
+	if c.Error != "" {
+		status = c.Error
+	}
+	took := ""
+	if c.Took > 0 {
+		took = " " + style.S.Muted.Render(show.Duration(c.Took))
+	}
+	fmt.Fprintf(a.out, "  %s %-24s %s%s\n", style.FG(color).Render(mark), clean.Limited(c.Name, 60), status, took)
 	for _, f := range c.Failures {
 		fmt.Fprintf(a.out, "      %s\n", style.FG(style.C.Red).Render(f))
 	}
-	return c, mistake
 }
 
 func writeReport(name, text string) error {

@@ -135,7 +135,7 @@ func (s *sender) hop(ctx context.Context, h *exchange.Hop, u *url.URL) (*http.Re
 		return nil, f, finish
 	}
 	s.o.Progress("receiving")
-	h.Protocol, h.Status, h.Reason = resp.Proto, resp.StatusCode, reason(resp)
+	h.Protocol, h.Status, h.Reason = strings.Replace(resp.Proto, "HTTP/2.0", "HTTP/2", 1), resp.StatusCode, reason(resp)
 	h.Headers = headerList(resp.Header)
 	if resp.TLS != nil {
 		h.TLS = s.tlsInfo(resp.TLS)

@@ -18,6 +18,7 @@ type Suite struct {
 type Case struct {
 	Name     string
 	Line     int
+	Status   string // "200 OK"
 	Took     time.Duration
 	Checks   int
 	Failures []string // expectations that did not hold

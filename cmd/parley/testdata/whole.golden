@@ -25,7 +25,7 @@ $ parley --json shop.example/users/7
       "sent_body_bytes": 0,
       "address": "203.0.113.10:443",
       "connections": 1,
-      "protocol": "HTTP/2.0",
+      "protocol": "HTTP/2",
       "status": 200,
       "reason": "OK",
       "headers": [

@@ -6,10 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"net/url"
 	"os"
-	"path"
-	"strconv"
 	"strings"
 	"time"
 
@@ -32,9 +29,6 @@ const (
 	maxJSON   = 10 << 20 // of a body in --json
 )
 
-// writeError is parley's own output that could not be written.
-type writeError struct{ error }
-
 func exitCode(e *exchange.Exchange) int {
 	switch {
 	case e.Failure != nil || e.Status() == 0:
@@ -50,16 +44,21 @@ func (a *app) send(r request.Request, env request.Env) int {
 	if a.curl {
 		return a.printCurl(r)
 	}
-	d := &download{app: a}
+	p := &progress{app: a}
+	d := &session.Download{Say: a.say, Progress: p.at}
 	call := session.Call{Env: env, Password: a.askPassword, Decode: r.Compressed || a.json || a.outTTY}
 	if r.Output != "" || r.RemoteName {
-		if err := d.prepare(&r, env); err != nil {
+		if a.json {
+			a.say("--json prints the body itself: leave out -o and -O")
+			return exitUsage
+		}
+		header, err := d.Prepare(&r, env)
+		if err != nil {
 			a.say("%v", err)
 			return exitUsage
 		}
-		call.Decode = r.Compressed
-		if d.have > 0 {
-			call.Header = []exchange.Header{{Name: "Range", Value: fmt.Sprintf("bytes=%d-", d.have)}}
+		if d.Path != "" {
+			call.Decode, call.Header = r.Compressed, header
 		}
 	}
 	var kept []byte
@@ -76,11 +75,12 @@ func (a *app) send(r request.Request, env request.Env) int {
 			}
 			kept = b
 			return nil // the client keeps the error
-		case d.path != "":
-			return d.save(e, body)
+		case d.Path != "":
+			defer p.end()
+			return d.Save(e, body, a.session.Mask)
 		case !a.outTTY:
-			_, err := io.Copy(writer{a.out}, body)
-			return onlyWrites(err)
+			_, err := io.Copy(session.Writer{Writer: a.out}, body)
+			return session.OnlyWrites(err)
 		}
 		if !a.body {
 			a.printHead(e)
@@ -88,10 +88,10 @@ func (a *app) send(r request.Request, env request.Env) int {
 		return a.printBody(e, body)
 	}
 	e, err := a.session.Do(a.ctx, r, call)
-	var w writeError
+	var w session.WriteError
 	switch {
 	case errors.As(err, &w):
-		a.say("the output could not be written: %v", w.error)
+		a.say("the output could not be written: %v", w.Err)
 		return exitNoResponse
 	case err != nil:
 		a.say("%v", err)
@@ -110,32 +110,15 @@ func (a *app) send(r request.Request, env request.Env) int {
 		}
 		return exitCode(e)
 	}
-	if d.complete {
-		a.say("%s was complete already", d.path)
+	if d.Complete {
+		a.say("%s was complete already", d.Path)
 		return exitOK
+	}
+	if a.errTTY && d.Size > 0 {
+		a.say("%s: %s", d.Path, format.Bytes(uint64(d.Size)))
 	}
 	a.printVerdict(e)
 	return exitCode(e)
-}
-
-// writer marks the errors of writing, to tell them from those of reading,
-// which the client explains.
-type writer struct{ io.Writer }
-
-func (w writer) Write(p []byte) (int, error) {
-	n, err := w.Writer.Write(p)
-	if err != nil {
-		err = writeError{err}
-	}
-	return n, err
-}
-
-func onlyWrites(err error) error {
-	var w writeError
-	if errors.As(err, &w) {
-		return w
-	}
-	return nil
 }
 
 func (a *app) printJSON(v any) error {
@@ -199,11 +182,11 @@ func (a *app) printBody(e *exchange.Exchange, body io.Reader) error {
 	_, _ = in.Peek(1) // waits for the first bytes, whatever they are
 	head, _ := in.Peek(max(1, in.Buffered()))
 	kind := show.KindOf(contentType, head)
-	out := writer{a.out}
+	out := session.Writer{Writer: a.out}
 	if kind == show.Binary {
 		n, _ := io.Copy(io.Discard, in)
 		_, err := fmt.Fprintln(out, style.S.Muted.Render(show.Describe(contentType, n, head)))
-		return onlyWrites(err)
+		return session.OnlyWrites(err)
 	}
 	streams := strings.HasPrefix(contentType, "text/event-stream") || strings.Contains(contentType, "ndjson")
 	var whole []byte
@@ -213,7 +196,7 @@ func (a *app) printBody(e *exchange.Exchange, body io.Reader) error {
 			kind = show.KindOf(contentType, whole)
 			for _, l := range show.Lines(kind, contentType, []byte(a.session.Mask.Text(string(whole)))) {
 				if _, err := fmt.Fprintln(out, show.Highlight(kind, l)); err != nil {
-					return onlyWrites(err)
+					return session.OnlyWrites(err)
 				}
 			}
 			return nil
@@ -230,11 +213,11 @@ func (a *app) printBody(e *exchange.Exchange, body io.Reader) error {
 			_, long, err = in.ReadLine()
 		}
 		if _, err := fmt.Fprintln(out, show.Highlight(kind, text)); err != nil {
-			return onlyWrites(err)
+			return session.OnlyWrites(err)
 		}
 		if drawn += len(line); drawn > maxDrawn && !streams {
 			_, err := fmt.Fprintln(out, style.S.Muted.Render("… and more: pipe it, or save it with -o FILE"))
-			return onlyWrites(err)
+			return session.OnlyWrites(err)
 		}
 	}
 }
@@ -310,123 +293,23 @@ func (a *app) printVerdict(e *exchange.Exchange) {
 	}
 }
 
-// download is a response that goes to a file.
-type download struct {
-	*app
-	path     string
-	have     int64 // of an earlier try
-	complete bool
-}
-
-func (d *download) prepare(r *request.Request, env request.Env) error {
-	if d.json {
-		return errors.New("--json prints the body itself: leave out -o and -O")
-	}
-	full, err := r.FullURL(env)
-	if err != nil {
-		return err
-	}
-	if d.path, err = r.Output.Expand(env.Lookup); err != nil {
-		return err
-	}
-	if r.RemoteName {
-		u, err := url.Parse(full)
-		if err != nil {
-			return errors.New("the URL is not valid")
-		}
-		d.path = path.Base(u.EscapedPath())
-		if d.path == "." || d.path == "/" || d.path == ".." || strings.HasSuffix(u.Path, "/") {
-			return errors.New("-O: the URL has no file name in it: use -o FILE")
-		}
-	}
-	if d.path == "-" { // standard output
-		d.path = ""
-		return nil
-	}
-	if r.Resume {
-		switch st, err := os.Stat(d.path); {
-		case errors.Is(err, os.ErrNotExist):
-		case err != nil:
-			return err
-		case !st.Mode().IsRegular():
-			return errors.New("-C: " + d.path + " is not an ordinary file")
-		default:
-			d.have = st.Size()
-		}
-	}
-	return nil
-}
-
-func (d *download) save(e *exchange.Exchange, body io.Reader) error {
-	h := e.Last()
-	if h.Status == 416 && d.have > 0 && h.Header("Content-Range") == "bytes */"+strconv.FormatInt(d.have, 10) {
-		d.complete = true
-		return nil
-	}
-	if h.Status >= 400 {
-		start, _ := io.ReadAll(io.LimitReader(body, 2000))
-		if show.KindOf(h.Header("Content-Type"), start) != show.Binary {
-			for _, l := range clean.Lines(d.session.Mask.Text(string(start))) {
-				fmt.Fprintln(d.err, l)
-			}
-		}
-		d.say("%s was not written, because the response is an error", d.path)
-		return nil
-	}
-	mode := os.O_CREATE | os.O_WRONLY | os.O_TRUNC
-	have := int64(0)
-	if d.have > 0 {
-		if h.Status == 206 {
-			if !strings.HasPrefix(h.Header("Content-Range"), fmt.Sprintf("bytes %d-", d.have)) {
-				return errors.New("-C: the server sent another part of the file than the one asked for; nothing was written")
-			}
-			mode, have = os.O_WRONLY|os.O_APPEND, d.have
-		} else {
-			d.say("the server cannot go on in the middle of a file, so the download starts again")
-		}
-	}
-	f, err := os.OpenFile(d.path, mode, 0o644)
-	if err != nil {
-		return err
-	}
-	total := int64(-1)
-	if n, err := strconv.ParseInt(h.Header("Content-Length"), 10, 64); err == nil {
-		total = have + n
-	}
-	p := &progress{app: d.app, n: have, total: total}
-	_, err = io.Copy(writer{f}, io.TeeReader(body, p))
-	p.end()
-	if e := f.Close(); err == nil && e != nil {
-		err = writeError{e}
-	}
-	if err := onlyWrites(err); err != nil {
-		return err
-	}
-	if d.errTTY {
-		d.say("%s: %s", d.path, format.Bytes(uint64(p.n)))
-	}
-	return nil
-}
-
 // progress draws how far a download is, on a terminal.
 type progress struct {
 	*app
-	n, total int64
-	last     time.Time
-	drawn    bool
+	last  time.Time
+	drawn bool
 }
 
-func (p *progress) Write(b []byte) (int, error) {
-	p.n += int64(len(b))
-	if p.errTTY && time.Since(p.last) > 200*time.Millisecond {
-		p.last, p.drawn = time.Now(), true
-		of := ""
-		if p.total > 0 {
-			of = fmt.Sprintf(" of %s, %d%%", format.Bytes(uint64(p.total)), 100*p.n/p.total)
-		}
-		fmt.Fprintf(p.err, "\r\x1b[K%s%s", format.Bytes(uint64(p.n)), of)
+func (p *progress) at(n, total int64) {
+	if !p.errTTY || time.Since(p.last) < 200*time.Millisecond {
+		return
 	}
-	return len(b), nil
+	p.last, p.drawn = time.Now(), true
+	of := ""
+	if total > 0 {
+		of = fmt.Sprintf(" of %s, %d%%", format.Bytes(uint64(total)), 100*n/total)
+	}
+	fmt.Fprintf(p.err, "\r\x1b[K%s%s", format.Bytes(uint64(n)), of)
 }
 
 func (p *progress) end() {

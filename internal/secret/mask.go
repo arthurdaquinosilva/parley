@@ -223,7 +223,7 @@ func (m *Mask) Body(s string) string {
 	}
 	s = jsonMember.ReplaceAllStringFunc(s, func(x string) string {
 		f := jsonMember.FindStringSubmatch(x)
-		if !Name(f[1]) {
+		if !Name(f[1]) || strings.HasPrefix(f[3], `"{{`) && strings.HasSuffix(f[3], `}}"`) { // a variable's name is no secret
 			return x
 		}
 		return `"` + f[1] + `"` + f[2] + `"` + Hidden + `"`

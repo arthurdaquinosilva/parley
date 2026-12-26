@@ -49,11 +49,11 @@ func TestDuration(t *testing.T) {
 
 func TestExchange(t *testing.T) {
 	bad := "x\x1b]0;evil\x07y"
-	e := &exchange.Exchange{Failure: &exchange.Failure{Message: bad}, Notes: []string{bad}, Hops: []exchange.Hop{{URL: bad, Reason: bad,
-		Headers: []exchange.Header{{Name: bad, Value: bad}}, TLS: &exchange.TLS{Problem: bad, Chain: []exchange.Cert{{Subject: bad, Names: []string{bad}}}}}}}
+	e := &exchange.Exchange{Failure: &exchange.Failure{Message: bad}, Notes: []string{bad}, Hops: []exchange.Hop{{URL: bad, Reason: bad, Method: bad, Address: bad, Proxy: bad,
+		Headers: []exchange.Header{{Name: bad, Value: bad}}, TLS: &exchange.TLS{Problem: bad, Version: bad, Cipher: bad, Chain: []exchange.Cert{{Subject: bad, Names: []string{bad}}}}}}}
 	Exchange(e)
 	h := e.Hops[0]
-	for _, s := range []string{e.Failure.Message, e.Notes[0], h.URL, h.Reason, h.Headers[0].Name, h.Headers[0].Value, h.TLS.Problem, h.TLS.Chain[0].Subject, h.TLS.Chain[0].Names[0]} {
+	for _, s := range []string{e.Failure.Message, e.Notes[0], h.URL, h.Reason, h.Method, h.Address, h.Proxy, h.TLS.Version, h.TLS.Cipher, h.Headers[0].Name, h.Headers[0].Value, h.TLS.Problem, h.TLS.Chain[0].Subject, h.TLS.Chain[0].Names[0]} {
 		if s != "xy" {
 			t.Errorf("%q", s)
 		}
