@@ -11,6 +11,7 @@
   nanoseconds), and the body as `text`, or as `base64` when it is not text. `cut` says that a body was longer than 10 MiB.
 - `--sent` also shows what was sent, on stderr, with a mark at the headers parley added: `Host`, `User-Agent`,
   `Accept: */*`, and a `Content-Type` that follows from the body. To send none of them, write `Accept:`.
+- A response to HEAD (`-I`) has no body, so its status and headers are printed in a pipe too.
 - A compressed body is decoded for showing it. In a pipe it is as it came, unless `--compressed` asked for it.
 - Event streams are printed as they arrive. On a terminal, other bodies are drawn up to 4 MiB.
 

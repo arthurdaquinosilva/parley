@@ -114,13 +114,16 @@ Not planned: load testing, gRPC, WebSocket, HTTP/3, scripting in requests, a hid
 
 ## Layout
 
-The boundary that matters: `request` describes, `client` sends and measures, `explain` judges, `ui` draws.
+The boundary that matters: `request` describes, `client` sends and measures, `explain` judges, `show` and `ui` draw.
 
 - `cmd/parley`: flags and subcommands.
 - `internal/request` (curl and short syntax to a request, and back to curl), `internal/httpfile` (`.http` files,
   variables), `internal/client`, `internal/exchange` (plain data: what was sent and received), `internal/expect`
   (tests, JUnit), `internal/explain` (no UI, no network), `internal/plumb` (runs it, reads its JSON),
-  `internal/secret` (keychain and masking), `internal/history`, `internal/clean`, `internal/config`, `internal/ui`.
+  `internal/secret` (keychain and masking), `internal/history`, `internal/clean`, `internal/config`, `internal/ui`,
+  `internal/editor` (from quarry), `internal/show` (bodies and differences as text), `internal/jsonpath`, `internal/demo`
+  (the made-up server), and `internal/session`, which the command line and the UI send through: it holds the mask, the
+  variables and the history.
 - The command line and the UI use the same packages: nothing works in only one of them because of where its code is.
 - Dependencies: tuikit and its charm libraries, go-keyring, and the standard library. Ask before adding another. No
   cgo. Module `github.com/arthurdaquinosilva/parley`; Go as in plumb (`go 1.26.0`, toolchain 1.27.5).

@@ -120,12 +120,13 @@ type options struct {
 // anywhere before a --; what follows the word curl is all curl's.
 func parseArgs(args []string) (options, error) {
 	o := options{config: config.Path(), given: map[string]bool{}}
-	if len(args) > 0 && slices.Contains(commands, args[0]) {
-		o.sub, args = args[0], args[1:]
-	}
-	request1 := o.sub == "" || o.sub == "why"
+	request1 := true
 	for i := 0; i < len(args); i++ {
 		a := args[i]
+		if o.sub == "" && len(o.args) == 0 && slices.Contains(commands, a) {
+			o.sub, request1 = a, a == "why"
+			continue
+		}
 		if a == "--" || a == "curl" && len(o.args) == 0 && request1 {
 			o.args = append(o.args, args[i:]...)
 			break

@@ -16,6 +16,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -96,6 +97,7 @@ func TestGolden(t *testing.T) {
 		"json-pipe":   {false, []string{"shop.example/users/7"}},
 		"redirect":    {true, []string{"-L", "shop.example/old"}},
 		"error":       {true, []string{"shop.example/broken"}},
+		"head-pipe":   {false, []string{"-I", "shop.example/users/7"}},
 		"error-pipe":  {false, []string{"shop.example/broken"}},
 		"refused":     {true, []string{"refused.example"}},
 		"binary":      {true, []string{"shop.example/logo.png"}},
@@ -160,6 +162,8 @@ func TestOwnFlags(t *testing.T) {
 		"--env dev":                      "ui env|",
 		"test a.http --env=dev":          "test env|a.http",
 		"GET test":                       "send |GET test",
+		"--env test run a.http":          "run env|a.http",
+		"--json why a.dev":               "why json|a.dev",
 	} {
 		o, err := parseArgs(strings.Fields(in))
 		if err != nil {
@@ -200,10 +204,16 @@ func TestLikeCurl(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if args[len(args)-1] == "-I" {
-			want = nil // curl prints the headers there; parley prints bodies
+		r := parley(t, nil, append([]string{"curl"}, args...)...)
+		if args[len(args)-1] == "-I" { // the headers, in no order that matters
+			lines := func(s string) string {
+				l := strings.Split(strings.TrimSpace(strings.ReplaceAll(s, "\r", "")), "\n")
+				slices.Sort(l)
+				return strings.Join(slices.DeleteFunc(l, func(s string) bool { return strings.HasPrefix(s, "Date:") }), "\n")
+			}
+			r.out, want = lines(r.out), []byte(lines(string(want)))
 		}
-		if r := parley(t, nil, append([]string{"curl"}, args...)...); r.out != string(want) {
+		if r.out != string(want) {
 			t.Errorf("%q: %d bytes, curl has %d", args, len(r.out), len(want))
 		}
 	}

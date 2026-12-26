@@ -1,0 +1,12 @@
+$ parley -I shop.example/users/7
+HTTP/2 200 OK
+Date: Fri, 25 Dec 2026 10:00:00 GMT
+Server: demo
+Content-Type: application/json
+Etag: "a1b2c3"
+Cache-Control: private, max-age=0
+Content-Length: 136
+
+
+--- stderr
+--- exit 0

@@ -101,6 +101,9 @@ shows, keeps and saves.
 .Pp
 On a terminal the status, the headers and the body are shown, coloured, with a sentence saying where the time went.
 In a pipe only the body is printed, byte for byte as it came; messages go to standard error.
+A response to HEAD
+.Pq Fl I
+has no body: its status and headers are printed.
 .Sh COMMANDS
 .Bl -tag -width "completion"
 .It Cm why

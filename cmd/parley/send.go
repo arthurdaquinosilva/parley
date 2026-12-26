@@ -78,6 +78,9 @@ func (a *app) send(r request.Request, env request.Env) int {
 		case d.Path != "":
 			defer p.end()
 			return d.Save(e, body, a.session.Mask)
+		case !a.outTTY && e.Last().Method == "HEAD" && !a.body:
+			a.printHead(e) // such a response is its headers
+			return nil
 		case !a.outTTY:
 			_, err := io.Copy(session.Writer{Writer: a.out}, body)
 			return session.OnlyWrites(err)
