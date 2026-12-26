@@ -266,7 +266,7 @@ func (m *Model) runner(f *httpfile.File) (*httpfile.Runner, error) {
 
 func confirmWith(s *sending, run *httpfile.Runner) {
 	run.Confirm = func(_ *httpfile.Request, method, url string) error {
-		if s.confirm(run.Env.Name + " is production. Send " + method + " " + url + "?") {
+		if s.confirm("This writes to production. Send " + method + " " + url + "?") {
 			return nil
 		}
 		return errors.New("not sent")

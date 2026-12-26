@@ -370,7 +370,7 @@ func TestFiles(t *testing.T) {
 	ask := func(answer string) result {
 		return parley(t, func(a *app) { a.inTTY, a.errTTY, a.in = true, true, strings.NewReader(answer) }, "run", "--env", "prod", "a.http", "w")
 	}
-	if r := ask("\n"); r.code != 3 || !strings.Contains(r.err, "prod is production. Send POST "+srv.URL+"/5? [y/N]") {
+	if r := ask("\n"); r.code != 3 || !strings.Contains(r.err, "This writes to production (prod). Send POST "+srv.URL+"/5? [y/N]") {
 		t.Errorf("%+v", r)
 	}
 	if r := ask("y\n"); r.code != 0 || !strings.Contains(r.out, "POST") {

@@ -70,7 +70,10 @@ func (m Model) header() chrome.Header {
 	if m.env != "" && len(m.project.Environments) > 0 {
 		s := style.S.Subtle.Render(format.Truncate(safe(m.opts.Session.Mask, m.env, 100), 24))
 		if e, err := httpfile.Pick(m.project.Environments, m.env); err == nil && e != nil && e.Production {
-			s = style.FG(style.C.Red).Bold(true).Render("production ") + s
+			mark := style.FG(style.C.Red).Bold(true).Render("production")
+			if s = mark + " " + s; strings.EqualFold(m.env, "production") {
+				s = mark
+			}
 		}
 		status = append(status, s)
 	}

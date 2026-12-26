@@ -221,15 +221,10 @@ func reach(t testing.TB, text, keys string, w, h int) *driver {
 var sizes = [][2]int{{70, 20}, {80, 24}, {100, 28}, {117, 33}, {118, 36}, {150, 42}, {220, 60}}
 
 func TestEveryScreenFits(t *testing.T) {
-	type frame struct {
-		name string
-		m    Model
-		w, h int
-	}
-	var frames []frame
-	for _, sc := range screens {
+	models := make([][]Model, len(screens))
+	for i, sc := range screens {
 		for _, s := range sizes {
-			frames = append(frames, frame{fmt.Sprintf("%s %dx%d", sc.name, s[0], s[1]), reach(t, sc.text, sc.keys, s[0], s[1]).m, s[0], s[1]})
+			models[i] = append(models[i], reach(t, sc.text, sc.keys, s[0], s[1]).m)
 		}
 	}
 	for _, cards := range style.CardStyles() {
@@ -241,13 +236,19 @@ func TestEveryScreenFits(t *testing.T) {
 				}
 				frametest.WithCards(t, cards)
 				frametest.WithTheme(t, theme, profile)
-				for _, f := range frames {
-					next, _ := f.m.Update(tea.WindowSizeMsg{Width: f.w, Height: f.h})
-					v := next.View()
-					frametest.Check(t, f.name, v, f.w, f.h)
-					if theme == "mono" {
-						frametest.NoColour(t, f.name, v)
-					}
+				for i, sc := range screens {
+					t.Run(sc.name, func(t *testing.T) {
+						t.Parallel()
+						for j, s := range sizes {
+							next, _ := models[i][j].Update(tea.WindowSizeMsg{Width: s[0], Height: s[1]})
+							v := next.View()
+							name := fmt.Sprintf("%dx%d", s[0], s[1])
+							frametest.Check(t, name, v, s[0], s[1])
+							if theme == "mono" {
+								frametest.NoColour(t, name, v)
+							}
+						}
+					})
 				}
 			})
 		}
@@ -256,19 +257,19 @@ func TestEveryScreenFits(t *testing.T) {
 
 // Any size, however odd.
 func TestEverySize(t *testing.T) {
-	var all []Model
 	for _, sc := range screens {
-		all = append(all, reach(t, sc.text, sc.keys, 100, 30).m)
-	}
-	for w := 1; w < 224; w += 13 {
-		for h := 1; h < 64; h += 5 {
-			for i, m := range all {
-				next, _ := m.Update(tea.WindowSizeMsg{Width: w, Height: h})
-				if f := next.View(); w >= chrome.MinWidth && h >= chrome.MinHeight {
-					frametest.Check(t, fmt.Sprintf("%s %dx%d", screens[i].name, w, h), f, w, h)
+		t.Run(sc.name, func(t *testing.T) {
+			t.Parallel()
+			m := reach(t, sc.text, sc.keys, 100, 30).m
+			for w := 1; w < 224; w += 13 {
+				for h := 1; h < 64; h += 5 {
+					next, _ := m.Update(tea.WindowSizeMsg{Width: w, Height: h})
+					if f := next.View(); w >= chrome.MinWidth && h >= chrome.MinHeight {
+						frametest.Check(t, fmt.Sprintf("%dx%d", w, h), f, w, h)
+					}
 				}
 			}
-		}
+		})
 	}
 }
 
@@ -434,7 +435,7 @@ func TestProduction(t *testing.T) {
 	d := demoDriver(t, 150, 42).press("esc", "3", "v", "down", "enter")
 	d.sees("production")
 	d.press("down", "r")
-	d.sees("production is production. Send POST https://shop.example/login?")
+	d.sees("This writes to production. Send POST https://shop.example/login?")
 	d.press("enter") // is not a yes
 	d.until("the end", idle)
 	if len(d.m.responses) != 0 {

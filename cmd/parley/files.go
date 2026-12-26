@@ -79,7 +79,7 @@ func (a *app) confirm(env, method, url string) error {
 	if !a.inTTY || !a.errTTY {
 		return fmt.Errorf("%w: %s %s. --yes sends it all the same", httpfile.ErrProduction, method, url)
 	}
-	fmt.Fprintf(a.err, "%s is production. Send %s %s? [y/N] ", clean.Text(env), method, clean.Text(url))
+	fmt.Fprintf(a.err, "This writes to production (%s). Send %s %s? [y/N] ", clean.Text(env), method, clean.Text(url))
 	answer, _ := bufio.NewReader(a.in).ReadString('\n')
 	if answer = strings.ToLower(strings.TrimSpace(answer)); answer == "y" || answer == "yes" {
 		return nil
