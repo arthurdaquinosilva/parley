@@ -15,4 +15,4 @@ step. CLAUDE.md says what each part must do.
 - [x] 10. `doctor`, `config`, completions, man page, crash report
 - [x] 11. README, CONTRIBUTING, SECURITY, CHANGELOG, screenshots; security review. The week of real use comes after the
   release: the user asked for the release first (2026-12-25)
-- [ ] 12. Release 1.0: GitHub, binaries, Homebrew tap (each with the user's yes)
+- [x] 12. Release 1.0: GitHub, binaries, Homebrew tap (each with the user's yes)
