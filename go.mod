@@ -11,7 +11,7 @@ require (
 	github.com/charmbracelet/lipgloss v1.1.1
 	github.com/charmbracelet/x/ansi v0.12.0
 	github.com/charmbracelet/x/term v0.2.2
-	github.com/mattn/go-runewidth v0.0.27
+	github.com/mattn/go-runewidth v0.0.34
 	github.com/muesli/termenv v0.16.0
 	github.com/zalando/go-keyring v0.2.9
 )
